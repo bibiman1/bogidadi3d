@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ぼぎだぢ こねる版(試作)</title>
 <meta name="description" content="粘土のきーを、こねて、とばして遊ぶ、ぼぎだぢの試作版">
 <style>
@@ -19,10 +19,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf1;color:#24222c;
 .b:focus-visible{outline:3px solid #f08a3c;outline-offset:3px}
 #bS{right:22px;top:max(9vh,24px);width:auto;height:44px;padding:0 18px;border-radius:22px;z-index:7;opacity:1!important}#bS[hidden]{display:none}
 #bQ.glow{box-shadow:0 0 0 4px #ffb04a;animation:h .7s ease-in-out infinite alternate}
-#bM{right:20px;bottom:30px;width:58px;height:58px}
-#bV{right:20px;bottom:174px;width:58px;height:58px;line-height:1.25}
+#bA{right:20px;bottom:max(28px,env(safe-area-inset-bottom));width:104px;height:104px;font-size:19px;background:conic-gradient(#ffb04a calc(var(--k,0)*360deg),rgba(20,18,28,.55) 0)}
+#bA span{width:88px;height:88px;border-radius:50%;background:rgba(20,18,28,.82);display:grid;place-items:center;pointer-events:none}#bA.look span{background:#ffb04a;color:#1a1410}#bA.glow,#bQ.glow{box-shadow:0 0 0 5px #ffb04a;animation:h .7s ease-in-out infinite alternate}.menu #bA{display:none}
+#bM{left:16px;top:max(16px,env(safe-area-inset-top));width:54px;height:54px;font-size:13px}
+#bV{left:16px;top:calc(max(16px,env(safe-area-inset-top)) + 132px);width:54px;height:54px;font-size:13px;line-height:1.25}
 #bV[hidden],.menu #bV,.movie #bV,.staged #bV{display:none}
-#bQ{right:20px;bottom:102px;width:58px;height:58px}
+#bQ{left:16px;top:calc(max(16px,env(safe-area-inset-top)) + 66px);width:54px;height:54px;font-size:13px}
 #bQ svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .home #bQ,.menu #bQ,.staged #bM{display:none}
 .movie .b{opacity:.18}
@@ -50,9 +52,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf1;color:#24222c;
 #crt b{position:absolute;left:5%;right:5%;top:50%;height:4px;margin-top:-2px;background:#fff;box-shadow:0 0 26px 8px rgba(210,235,255,.8);opacity:var(--l);transform:scaleX(var(--w))}
 .lv{position:absolute;top:0;left:0;width:4px;height:270px;background:#fff;box-shadow:0 0 0 2px #000}.lv.cut{background:#5a1c10;box-shadow:none;width:6px}
 .st{display:flex;gap:12px}.st button{width:84px;height:84px;background:#000;color:#fff;border:3px solid #fff;border-radius:4px;font:34px/1 Dot;cursor:pointer}.st button.on{border-color:#ffb04a;box-shadow:0 0 0 4px #ffb04a}
-#hint{position:fixed;left:50%;bottom:max(6vh,30px);width:132px;margin-left:-66px;background:rgba(20,18,28,.55);border-radius:22px;pointer-events:none;z-index:2}#hint[hidden]{display:none}#hint svg{display:block;width:100%}
-#hint .hk{transform-origin:60px 70px;animation:hk 2.2s infinite}#hint .hf{transform-origin:60px 88px;animation:hf 2.2s infinite}#hint .hr{transform-origin:60px 88px;animation:hr 2.2s infinite}
-@keyframes hk{0%,12%{transform:none}55%{transform:scale(1.35,.42)}62%{transform:translateY(-34px) scale(.9,1.15)}76%{transform:translateY(-34px)}90%,100%{transform:none}}@keyframes hf{0%,8%{transform:translateY(-6px) scale(1.25);opacity:.5}14%,55%{transform:none;opacity:1}62%,100%{transform:translateY(-6px) scale(1.25);opacity:.4}}@keyframes hr{0%,12%{transform:scale(.6);opacity:0}55%{transform:scale(1.25);opacity:1}62%,100%{transform:scale(1.7);opacity:0}}
+.dev-key #bA,.dev-pad #bA{display:none}.b kbd{display:none;font:12px/1 Dot;background:#fff;color:#1a1410;border-radius:3px;padding:2px 4px;margin-top:3px}.dev-key .b kbd{display:block}.dev-key .b{align-content:center}
+.dev-key #joy,.dev-pad #joy{visibility:hidden}
+#tip,#keys{position:fixed;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;color:#fff;background:rgba(20,18,28,.78);border-radius:10px;white-space:nowrap}#tip[hidden],#keys[hidden]{display:none}
+#tip{bottom:max(15vh,96px);padding:9px 16px;font-size:18px}.dev-touch #tip{bottom:max(24vh,170px)}#keys{bottom:22px;padding:10px 16px;font-size:14px;line-height:2;text-align:center}
+#tip b,#keys b{font-weight:400;background:#fff;color:#1a1410;border-radius:4px;padding:2px 7px;margin:0 7px 0 4px}#keys b+b{margin-left:-3px}
+@media (max-width:760px){#keys{display:none}}
+.menu #dots{pointer-events:auto}#dots i{cursor:pointer}
 #mini{position:fixed;inset:0;z-index:3;display:grid;place-items:center}
 #mini i{display:block}
 .pz{position:relative;width:270px;height:270px;display:grid;place-items:center;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
@@ -71,24 +77,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf1;color:#24222c;
 <body class="home">
 <canvas id="c" aria-label="飛び出す絵本のような景色。矢印キーで歩き、スペースで調べる"></canvas>
 <div id="crt" hidden aria-hidden="true"><i></i><b></b></div>
-<div id="hint" hidden aria-label="長く押して、はなす"><svg viewBox="0 0 120 110"><g class="hk"><ellipse cx="60" cy="52" rx="27" ry="18" fill="#f7e6b4"/><circle cx="50" cy="52" r="2.6" fill="#141014"/><circle cx="70" cy="52" r="2.6" fill="#141014"/><ellipse cx="60" cy="53" rx="5" ry="3.4" fill="#e8893a"/></g><circle class="hr" cx="60" cy="88" r="15" fill="none" stroke="#ffb04a" stroke-width="4"/><circle class="hf" cx="60" cy="88" r="9" fill="#fff"/></svg></div>
+<div id="keys" hidden></div>
+<div id="tip" hidden></div>
 <div id="bub"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="dots" aria-hidden="true"></div>
-<button class="b" id="bS" hidden aria-label="早送り">早送り</button>
-<button class="b" id="bM" aria-label="すがたをかえる">すがた</button>
-<button class="b" id="bV" hidden aria-label="視点をもとにもどす">視点<br>もどす</button>
-<button class="b" id="bQ" aria-label="長く押すと部屋へもどる"><svg viewBox="0 0 44 44"><circle id="ring" cx="22" cy="22" r="20" fill="none" stroke="#f6d08a" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126"/></svg>もどる</button>
+<button class="b" id="bS" hidden aria-label="早送り">早送り<kbd>X</kbd></button>
+<button class="b" id="bA" aria-label="とぶ、しらべる"><span>とぶ</span></button>
+<button class="b" id="bM" aria-label="すがたをかえる">すがた<kbd>C</kbd></button>
+<button class="b" id="bV" hidden aria-label="視点をもとにもどす">視点もどす<kbd>V</kbd></button>
+<button class="b" id="bQ" aria-label="長く押すと部屋へもどる"><svg viewBox="0 0 44 44"><circle id="ring" cx="22" cy="22" r="20" fill="none" stroke="#f6d08a" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126"/></svg>もどる<kbd>Q</kbd></button>
 <div id="view" hidden><div id="vb"></div><div id="vf"></div></div>
 <div id="ld"><i></i></div>
 <div id="ng" hidden>この端末のブラウザでは、立体の描画(WebGL2)が使えないようです。</div>
-<script src="engine.js?v=34"></script>
-<script src="sound.js?v=34"></script>
-<script src="clay0.js?v=34"></script>
-<script src="clay.js?v=34"></script>
-<script src="scenes.js?v=34"></script>
-<script src="stages.js?v=34"></script>
-<script src="main.js?v=34"></script>
-<script src="clayscenes.js?v=34"></script><script src="shots.js?v=34"></script><script src="trip.js?v=34"></script><script src="acts.js?v=34"></script><script src="neru.js?v=34"></script>
+<script src="engine.js?v=35"></script>
+<script src="sound.js?v=35"></script>
+<script src="clay0.js?v=35"></script>
+<script src="clay.js?v=35"></script>
+<script src="scenes.js?v=35"></script>
+<script src="stages.js?v=35"></script>
+<script src="main.js?v=35"></script>
+<script src="clayscenes.js?v=35"></script><script src="shots.js?v=35"></script><script src="trip.js?v=35"></script><script src="acts.js?v=35"></script><script src="neru.js?v=35"></script>
 </body>
 </html>
