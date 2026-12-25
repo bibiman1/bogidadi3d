@@ -98,7 +98,7 @@ for (const k in SHOT) { const c = SHOT[k]; if (c.useLand) { c.land = CS[c.useLan
 CS.icon = { shot: 1, groups: ["trip", "kinsei", "fx"], ...LI.paper, noShadow: [], v: { at: [0, 0, 0], w: 3.4, h: 3.4, p: 0.42, yaw: 0.35, push: 0 }, draw({ put }) { const [m, w] = window.ICO || ["ic_kori", 0], q = CE.m[m]; CS.icon.skyT = CS.icon.skyH = w ? [9, 9, 9] : [0, 0, 0]; if (!q) return; const s = 2.5 / q.s, c = q.lo.map((v, i) => (v + q.hi[i]) / 2); put(m, { x: 0, y: -c[1] * s, z: -c[2] * s * 0, s, r: 0.2, p: m === "pizza" ? 0.7 : 0 }); } };
 // まとめて見せる絵は、一本の映画にする(まとめたぶん、早く終わる)
 const FILM = { v_fly1: ["v_fly", 4.4], v_rain01: ["v_rain", 5.8] };
-const shotOn = async (n, o = {}) => { await clayLoad(n); G.shot = { n, t0: G.t, gen: G.gen, cut: 1, ...o }; }, shotOff = () => { G.shot = null; };
+const talkFor = (s) => { if (G.shot) G.shot.talk = G.t + s; }, shotOn = async (n, o = {}) => { const g = G.gen; await clayLoad(n); if (g !== G.gen) return new Promise(() => {}); G.shot = { n, t0: G.t, gen: G.gen, cut: 1, ...o }; }, shotOff = () => { G.shot = null; };
 function shotDraw() {
   const S = G.shot, raw = G.t - S.t0, c0 = CS[S.n], t = c0.film ? Math.floor(raw * 12) / 12 : raw, c = c0.dyn ? { ...c0, ...c0.dyn(t) } : c0, inst = {}, bb = [], L = [], tl = tall(), asp = CE.cv.clientWidth / CE.cv.clientHeight, dy = c.dy || 0;
   const put = (m, o) => { if (CE.m[m]) (inst[m] ||= []).push([o.x || 0, o.y || 0, o.z || 0, o.s ?? 1, o.r || 0, o.sy || 1, o.sx || 1, o.p || 0, ...(o.tint || [0, 0, 0, 0]), o.em || 0, o.al ?? 1, o.ro || 0, o.no || 0]); else if (DEBUG) (window.unm ||= new Set()).add(S.n + "?" + m); };

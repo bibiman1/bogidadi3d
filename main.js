@@ -27,7 +27,7 @@ function blocked(x, y) {
   const e = G.env; let inside = false;
   for (const p of G.places) {
     const qx = wd(x, p.x + p.w / 2, 0) + p.w / 2, qy = wd(y, p.y + p.h / 2, 1) + p.h / 2; if (p.rep && (qx < 0 || qx >= p.w) && qy > 0 && qy < p.d.gy + 6) return true; if (qx < 0 || qy < 0 || qx >= p.w || qy >= p.h) continue; inside = true;
-    const o = p.open; if (o && (qx < o || qy < o || qx > p.w - o || qy > p.h - o)) continue;
+    if (p.wall && p.wall.some((f) => qx > f[0] && qy > f[1] && qx < f[2] && qy < f[3])) return true; const o = p.open; if (o && (qx < o || qy < o || qx > p.w - o || qy > p.h - o)) continue;
     if (p.free && p.free.some((f) => qx > f[0] && qy > f[1] && qx < f[2] && qy < f[3])) continue;
     if (p.d.solid[(qy >> 3) * p.d.nx + (qx >> 3)] === "1") return true;
   }
@@ -41,14 +41,38 @@ const spr = (name) => { for (const f of [G.sc && G.sc.sheet, "void"]) if (f && D
 function ent(o) { const r = spr(o.s); const e = { al: 1, sc: 1, h: 0, flip: 0, em: 0, ...o }; if (r) { e.t = r[0]; e.u = o.cell ? [r[1][0] + o.cell[0], r[1][1] + o.cell[1], o.cell[2], o.cell[3]] : r[1]; } G.ents.push(e); return e; }
 const find = (id) => G.ents.find((e) => e.id === id);
 
+// 指が画面の外でなくなっても、歩きっぱなし・戻るの押しっぱなしにしない
+const resetStick = () => { for (const k in key) key[k] = 0; joy.id = drag.id = null; joy.x = joy.y = 0; $("joy").style.display = "none"; held = 0; };
+// ---- 歩けるところ: 入ってきた場所から歩いて行ける升目を塗っておく。はなれ小島に落ちたら、最後に立っていた場所へ戻す ----
+let RC = null;
+const fits = (x, y) => !(blocked(x - 7, y) || blocked(x + 7, y) || blocked(x, y - 5) || blocked(x, y + 2));
+function reachMap() {
+  const S = 8, [LX, LY] = G.env.L, b = G.sc.bound, p0 = G.places[0], seen = new Set(), q = [[Math.round(P.x / S), Math.round(P.y / S)]], ents = G.ents; G.ents = [];
+  const nx = LX ? Math.round(LX / S) : 0, ny = LY ? Math.round(LY / S) : 0, wrap = (v, n) => (n ? ((v % n) + n) % n : v), K = (i, j) => wrap(i, nx) * 4096 + wrap(j, ny) + 2e6; let k = 0; seen.add(K(...q[0]));
+  if (!fits(q[0][0] * S, q[0][1] * S)) { out: for (let r = 1; r < 9; r++) for (let a = -r; a <= r; a++) for (let c = -r; c <= r; c++) if (fits((q[0][0] + a) * S, (q[0][1] + c) * S)) { q[0] = [q[0][0] + a, q[0][1] + c]; seen.add(K(...q[0])); break out; } }
+  while (k < q.length && q.length < 70000) { const [i, j] = q[k++]; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = K(i + a, j + c); if (seen.has(n)) continue; if (!fits((i + a) * S, (j + c) * S)) continue; seen.add(n); q.push([i + a, j + c]); } }
+  G.ents = ents; return { n: q.length, has: (x, y) => { const i = Math.floor(x / S), j = Math.floor(y / S); return seen.has(K(i, j)) || seen.has(K(i + 1, j)) || seen.has(K(i, j + 1)) || seen.has(K(i + 1, j + 1)); } };
+}
+// 粘土の舞台にあわせて、見えない壁をあけ、見えているものはふさぐ(場所の中の px)
+const MASK = {
+  "nagato.kansen": { free: [[36, 92, 990, 500]], wall: [[56, 176, 344, 396], [504, 196, 744, 384], [908, 280, 1024, 470], [122, 428, 306, 470], [28, 356, 56, 378], [354, 372, 382, 394], [62, 402, 88, 424], [462, 88, 500, 108]] },
+  "nagato.hotou": { free: [[36, 104, 476, 306]], wall: [[52, 60, 168, 276], [338, 60, 450, 276], [250, 116, 290, 160]] },
+  "banana.church": { free: [[210, 180, 270, 314], [26, 234, 454, 314]] },
+  "padre.akichi": { free: [[0, 336, 640, 384]] },
+  "kinsei.sancho": { free: [[0, 0, 82, 384], [262, 0, 640, 100], [0, 326, 640, 384], [462, 0, 640, 384]], wall: [[500, 212, 602, 278], [304, 156, 342, 184]] },
+  "bomber.kichi": { free: [[470, 496, 710, 544]] },
+  "kasumi.shore": { free: [[0, 526, 1024, 640]] },
+  "noroi.drivein": { free: [[0, 408, 896, 448]] },
+  "lake.lake": { free: [[0, 230, 480, 306]] },
+};
 async function load(id, at) {
   const sc = SC[id], gen = ++G.gen, want = ["void.s"], v = sc.env; G.loading = true;
   if (sc.sheet) want.push(sc.sheet + ".s"); if (v.base) want.push(v.base); for (const p of sc.places || []) { want.push(p.m + ".g"); if (D.places[p.m].wall) want.push(p.m + ".w"); } for (const b of [].concat(sc.need || [])) want.push(b);
-  await Promise.all(want.map((w) => E.load(w, /^b_/.test(w)))); if (CS[id]) await clayLoad(id); if (gen !== G.gen) return; E.drop(new Set(want));
+  await Promise.all(want.map((w) => E.load(w, /^b_/.test(w)))); if (CS[id]) await clayLoad(id); if (gen !== G.gen) return; if (CE) CE.trim(["core", "fx", "chars", ...((CS[id] || {}).groups || [])]); E.drop(new Set(want));
   const [az, el] = v.sun; G.id = id; G.sc = sc;
   G.env = { L: [0, 0], fog: [36, 84], curve: 0.0011, gloss: 0, bloom: 0.5, thr: 0.8, shK: 0.75, rays: 0, con: 1.06, wc: [0.2, 0.35, 0.6], sky: [0, 0, 0, 0], grade: [0.62, 0.62, 0.62], dof: 0.85, bk: G.sc.room ? 0.02 : 1, ...v, top: hex(v.top), hor: hex(v.hor), bot: hex(v.bot), sunC: hex(v.sunC).map((c) => c * v.sunK), amb: hex(v.ambC || 0xffffff).map((c) => c * v.amb), sunDir: [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)], skyP: v.sky || [0, 0, 0, 0] };
-  G.ents = []; G.scat = []; G.lights = []; parts = []; G.stage = null; G.extra = null; pull = null; freeze = call = 0; cam.cine = null; cam.k = 0; P.hide = false; P.hat = false; P.al = 1; P.h = P.vh = 0; P.air = false; $("bub").innerHTML = ""; G.lock = 0;
-  G.places = (sc.places || []).map((p) => { const d = D.places[p.m]; return { x: -d.w / 2, y: -d.h / 2, w: d.w, h: d.h, d, ...p }; });
+  G.ents = []; G.scat = []; G.lights = []; parts = []; G.stage = null; G.extra = null; pull = null; freeze = call = 0; cam.cine = null; cam.k = 0; P.hide = false; P.hat = false; P.al = 1; P.h = P.vh = 0; P.air = false; $("bub").innerHTML = ""; G.lock = 0; G.busy = 0; G.shot = null; viewR = null; { const v = $("view"); v.hidden = true; v.classList.remove("on", "clay"); } P.auto = null; P.slow = 0; P.sink = 0; P.spin = 0; P.boost = 0; G.falling = 0; G.holdFade = 0; post.inv = 0; post.zoomb = 0; RC = null; resetStick();
+  G.places = (sc.places || []).map((p) => { const fx_ = MASK[p.m]; if (fx_) p = { ...p, free: [...(p.free || []), ...(fx_.free || [])], wall: fx_.wall }; const d = D.places[p.m]; return { x: -d.w / 2, y: -d.h / 2, w: d.w, h: d.h, d, ...p }; });
   for (const p of G.places) {
     const d = p.d, skip = p.skip || [];
     for (const c of d.cards) if (!skip.includes(c[0])) { const r = spr(c[0]); ent({ id: c[0], s: c[0], x: p.x + c[1], y: p.y + c[2], k: 3, dep: (p.dep ?? 46) * (r[1][2] > 120 ? 1 : 0.35), card: 1 }); }
@@ -60,12 +84,12 @@ async function load(id, at) {
   for (const l of sc.lights || []) G.lights.push({ ...l, x: mx + l.x, y: my + l.y });
   const pd = G.places[0] && G.places[0].d, s = at || sc.start || "", sp = Array.isArray(s) ? { x: s[0], y: s[1] } : (pd && pd.spawns[s]) || (pd && Object.values(pd.spawns)[0]) || { x: 0, y: 0 };
   P.x = mx + sp.x; P.y = my + sp.y; P.vx = P.vy = 0; P.dir = sc.face ?? 0; cam.yaw = 0; cam.ty = 0; cam.tp = 0; post.pix = sc.pix || 0; post.sat = v.sat || 1.06; post.zoomb = 0;
-  if (sc.enter) sc.enter(); G.spawned = { x: P.x, y: P.y }; camSnap(); Snd.music(sc.music, sc.rev ?? 0.35); near = null; G.loading = false; document.body.classList.toggle("home", id === "yume"); document.body.classList.toggle("movie", G.lock > 0); document.body.classList.toggle("staged", !!G.stage);
+  if (sc.enter) sc.enter(); G.spawned = { x: P.x, y: P.y }; camSnap(); P.safe = [P.x, P.y]; keepAt(); Snd.music(sc.music, sc.rev ?? 0.35); near = null; G.loading = false; document.body.classList.toggle("home", id === "yume"); document.body.classList.toggle("movie", G.lock > 0); document.body.classList.toggle("staged", !!G.stage);
 }
 
 // ---- 演出の道具 ----
 const alive = (g) => { if (g !== G.gen) throw 0; };
-const wait = (s) => { const g = G.gen; return new Promise((r, j) => G_wait.push([G.t + s, r, j, g])); }, G_wait = [];
+const wait = (s) => { const g = G.gen; return new Promise((r, j) => G_wait.push([G.t + s, r, j, g])).then(() => { if (g !== G.gen) throw 0; }); }, G_wait = [];
 function say(who, text, s = 1.8) { const e = typeof who === "string" ? (who === "ki" ? P : find(who)) : who; if (!e) return; const b = document.createElement("div"); b.textContent = text; b.className = "b"; b.e = e; b.end = G.t + s; $("bub").append(b); Snd.play("voice", e === P ? 76 : 60 + ((text.length * 5) % 14)); return wait(s); }
 let viewR = null;
 // 一枚絵: 原作の絵を、うしろに光をにじませて大きく見せる
@@ -73,7 +97,7 @@ function view(name, o = {}) {
   if (CE) { const l = [].concat(name), F = typeof FILM !== "undefined" && FILM[l[0]]; if (F || CS[l[0]]) return clayView(F ? [F[0]] : l.filter((n) => CS[n]), F ? { ...o, ms: F[1] * 1000, n: l.length, film: 1 } : o); }
   return new Promise((res) => {
     const v = $("view"), list = [].concat(name); let i = 0; G.lock++; v.hidden = false; void v.offsetWidth; v.classList.add("on");
-    const show = () => { const u = `url(a/v/${list[i]}.webp?v=32)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
+    const show = () => { const u = `url(a/v/${list[i]}.webp?v=33)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
     const end = () => { clearInterval(tm); viewR = null; v.classList.remove("on"); setTimeout(() => { if (!viewR) v.hidden = true; }, 500); G.lock = Math.max(0, G.lock - 1); res(); };
     let tm = 0; show(); if (o.ms) tm = setInterval(() => { if (++i >= list.length) end(); else { show(); if (o.each) o.each(i); } }, o.ms);
     viewR = () => { if (o.hold) return; if (o.ms) return end(); Snd.play("page"); if (++i >= list.length) end(); else show(); }; Snd.play("page");
@@ -99,9 +123,13 @@ const mv = (e, x, y, s, hop = 0) => { const a = { x: e.x, y: e.y, t: G.t }, g = 
 const flash = (c = [1, 1, 1], v = 1) => { G.flash = v; G.fc = c; }, shake = (a) => (shakeA = Math.max(shakeA, a));
 function burst(x, y, h, o = {}) { const n = o.n || 20, p = []; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, b = Math.acos(1 - 2 * Math.random()), q = (o.v || 3) * (0.5 + Math.random() * 0.6); p.push([X3(x), h, Z3(y), Math.cos(a) * Math.sin(b) * q, Math.cos(b) * q + (o.up || 0), Math.sin(a) * Math.sin(b) * q * (o.flat ?? 1), Math.random()]); } parts.push({ p, c: o.c || [1, 1, 1], g: o.g ?? 5, t: 0, life: o.life || 1, s: o.s || 0.14, glow: o.glow, u: o.u || [0, 0, 8, 8], drag: o.drag ?? 0.9 }); if (parts.length > 60) parts.shift(); }
 async function give(ic, name) { const i = FX.indexOf(ic); if (!st.fx.includes(ic)) st.fx.push(ic); save(); G.hold = { s: ic, t: G.t }; Snd.play("get"); burst(P.x, P.y, 2.2, { n: 40, v: 4, c: [1, 0.88, 0.55], glow: 1, s: 0.5, u: [64, 0, 64, 64], life: 1.4, g: 1 }); await camTo({ x: P.x, y: P.y, h: 1.5, d: tall() ? 12 : 9, p: 0.22 }, 1); await wait(1.7); G.hold = null; setFx(ic); dots(); await wait(0.5); }
-G.go = (id, at, o = {}) => { if (trans) return; Snd.play(o.snd || "go"); trans = { t: 0, id, at, k: o.k || "warp", d: o.d || 0.9, c: o.c }; };
+G.go = (id, at, o = {}) => { if (trans && !trans.sw) return; Snd.play(o.snd || "go"); trans = { t: 0, id, at, k: o.k || "warp", d: o.d || 0.9, c: o.c }; };
 const go = (id, at, o) => { G.go(id, at, o); return new Promise(() => {}); };
-const home = () => { if (trans || G.id === "yume" || G.id === "saigo") return; closeView(); Snd.play("wake"); trans = { t: 0, id: "yume", k: "wake", d: 0.8 }; };
+// いまいる場面をおぼえておく。電話が重くて読みなおしになっても、部屋ではなく、そこから続ける
+const PARENT = { kasumi_flight: ["kasumi", "slip"], suzuki_rise: ["suzuki", "south"], noroi_race: ["noroi", null], padre_shiro: ["padre", null], nagato_swan: ["nagato", "pier"], nagato_seiha: ["nagato_kansen", "door"], nagato_hanabi: ["nagato", "ryokan"], saigo: ["yume", null] };
+function keepAt() { try { const q = PARENT[G.id], fx = P.fx; sessionStorage.setItem(SAVE + "_at", JSON.stringify(q ? { id: q[0], at: q[1], fx, t: Date.now() } : { id: G.id, at: [Math.round(P.safe[0] - G.o[0]), Math.round(P.safe[1] - G.o[1])], fx, t: Date.now() })); } catch (e) { /* その回かぎり */ } }
+const resume = () => { try { const q = JSON.parse(sessionStorage.getItem(SAVE + "_at") || "null"); return q && SC[q.id] && Date.now() - q.t < 6e5 ? q : null; } catch (e) { return null; } };
+const home = () => { if (G.loading || G.id === "saigo" || (G.id === "yume" && !trans)) return; if (trans && !trans.sw) { trans.id = "yume"; trans.at = null; return; } closeView(); Snd.play("wake"); trans = { t: 0, id: "yume", k: "wake", d: 0.8 }; };
 const closeView = () => { G.shot = null; if (viewR) { const v = $("view"); viewR = null; v.classList.remove("on"); v.hidden = true; } };
 
 // ---- 変わった姿 ----
@@ -119,7 +147,7 @@ function power() {
   else if (f === "ic_ame") { Snd.play("clack"); freeze = freeze > 0 ? 0 : 8; }
   else if (f === "ic_slice") { P.spin = 1.2; Snd.play("zip"); for (const e of G.ents) if (!e.card && !e.ghost && dist(e, P) < 130) { e.kv = [dx(e, P) * 3, dy(e, P) * 3, 0.5]; } }
   else if (f === "ic_ribbon") { P.cool = 2.4; Snd.play("boom"); shake(0.5); flash([1, 0.9, 0.7]); P.vh = 15; P.air = true; burst(P.x, P.y, 0.5, { n: 60, v: 9, c: [1, 0.5, 0.15], glow: 1, s: 1.4, u: [64, 0, 64, 64], life: 1.3 }); burst(P.x, P.y, 0.5, { n: 26, v: 4, c: [0.2, 0.18, 0.18], s: 1.5, u: [128, 0, 64, 64], g: -2, life: 2 }); for (const e of G.ents) if (!e.card && !e.r) e.vh = 4 + Math.random() * 5; }
-  else if (f === "ic_kaitou") { Snd.play("pyu"); if (G.id !== "yume") { P.sink = 1; trans = { t: 0, id: "yume", k: "wake", d: 1.1 }; } }
+  else if (f === "ic_kaitou") { Snd.play("pyu"); P.spin = 0.8; P.al = P.al === 1 ? 0.35 : 1; }
   else if (f === "ic_ehagaki") hanabi(P.x + (Math.random() - 0.5) * 340, P.y - 160 - Math.random() * 160);
 }
 function hanabi(x, y, big = 1) { Snd.play("pyu"); const c = [[1, 0.45, 0.3], [0.4, 0.75, 1], [1, 0.82, 0.35], [0.8, 0.5, 1], [0.5, 1, 0.65], [1, 0.6, 0.8]][(Math.random() * 6) | 0], h = 8 * big ** 0.6 + Math.random() * 6 * big ** 0.6, g = G.gen; G.rise = G.rise || []; G.rise.push({ x, y, h, t: G.t }); wait(0.9).then(() => { if (g !== G.gen) return; burst(x, y, h, { n: 150, v: 6.5 * big, c, glow: 1, s: 0.6 * big, u: [64, 0, 64, 64], g: 1.4, life: 2.6, drag: 1.1 }); burst(x, y, h, { n: 40, v: 2.8 * big, c: [1, 1, 0.9], glow: 1, s: 0.6, u: [64, 0, 64, 64], g: 1.2, life: 2, drag: 1 }); G.lights.push({ x, y, z: h, r: 34, c: c.map((v) => v * 1.6), end: G.t + 1.4 }); Snd.play("fw"); }).catch(() => {}); }
@@ -134,16 +162,16 @@ function act() {
 // ---- 操作 ----
 const key = {}, joy = { x: 0, y: 0, id: null }, drag = { id: null }; let menuOn = false;
 const KM = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" };
-const stick = () => { let x = (key.r ? 1 : 0) - (key.l ? 1 : 0) + joy.x, y = (key.d ? 1 : 0) - (key.u ? 1 : 0) + joy.y; const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y]; };
+const stick = () => { if (DEBUG && window._stick) return window._stick; let x = (key.r ? 1 : 0) - (key.l ? 1 : 0) + joy.x, y = (key.d ? 1 : 0) - (key.u ? 1 : 0) + joy.y; const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y]; };
 function dots() { $("dots").innerHTML = [null, ...FX].map((f) => (f ? `<i class="${st.fx.includes(f) ? "have" : ""} ${P.fx === f ? "on" : ""}" ${st.fx.includes(f) ? `style="${icon(f)}"` : ""}></i>` : `<i class="have ${P.fx ? "" : "on"}">・</i>`)).join(""); }
 const ICO = "ic_kori ic_poppo ic_hasu ic_mango ic_nouhin ic_kaizu ic_fuda ic_ame ic_slice ic_pizza ic_ribbon ic_kaitou ic_ehagaki u1 u2 u3 u4 u5 u6 k_pizza_top".split(" "), icoAt = (n) => { const i = ICO.indexOf(n.replace("@", "")); return i < 0 ? null : [i % 5, (i / 5) | 0]; };
-const icon = (f) => { const q = icoAt(f); if (q) return `background:url(a/icons.webp?v=32) -${q[0] * 30}px -${q[1] * 30}px/150px 120px`; const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=32) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
+const icon = (f) => { const q = icoAt(f); if (q) return `background:url(a/icons.webp?v=33) -${q[0] * 30}px -${q[1] * 30}px/150px 120px`; const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=33) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
 function menu(on) { if (on && (trans || G.lock || G.stage)) return; menuOn = on; document.body.classList.toggle("menu", on); if (on) { dots(); camTo({ x: P.x, y: P.y, h: 0.7, d: tall() ? 10 : 7, p: 0.16 }, 0.6).catch(() => {}); P.dir = 0; } else if (cam.cine) camBack(0.6).catch(() => {}); }
 function pick(d) { const o = [null, ...FX.filter((f) => st.fx.includes(f))]; setFx(o[(o.indexOf(P.fx) + d + o.length) % o.length]); dots(); }
 function bind() {
   addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = KM[e.code]; Snd.start(); if (k) { e.preventDefault(); if (menuOn) { if (!e.repeat) pick(k === "r" || k === "d" ? 1 : -1); return; } key[k] = 1; } else if (["Space", "Enter", "KeyZ"].includes(e.code)) { e.preventDefault(); if (!e.repeat) { key.a = 1; act(); } } else if (["KeyE", "KeyC", "KeyX", "Escape"].includes(e.code) && !e.repeat) menu(!menuOn); else if (e.code === "KeyV") cam.reset = true; else if (e.code === "KeyQ") key.q = 1; });
   addEventListener("keyup", (e) => { const k = KM[e.code]; if (k) key[k] = 0; if (e.code === "KeyQ") key.q = 0; if (["Space", "Enter", "KeyZ"].includes(e.code)) key.a = 0; });
-  addEventListener("blur", () => { for (const k in key) key[k] = 0; });
+  addEventListener("blur", resetStick); addEventListener("pagehide", keepAt);
   const cv = $("c"), jb = $("joy"), jk = $("knob");
   cv.addEventListener("pointerdown", (e) => { Snd.start(); cv.setPointerCapture(e.pointerId); if (menuOn) { drag.id = e.pointerId; drag.sx = e.clientX; return; } if (e.pointerType !== "mouse" && e.clientX < innerWidth * 0.6 && joy.id === null) { joy.id = e.pointerId; joy.cx = e.clientX; joy.cy = e.clientY; jb.style.cssText = `left:${e.clientX - 60}px;top:${e.clientY - 60}px;display:block`; jk.style.transform = ""; } else { drag.id = e.pointerId; drag.x = e.clientX; drag.y = e.clientY; drag.m = 0; } });
   cv.addEventListener("pointermove", (e) => { if (e.pointerId === joy.id) { let x = (e.clientX - joy.cx) / 46, y = (e.clientY - joy.cy) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; jk.style.transform = `translate(${x * 40}px,${y * 40}px)`; } else if (e.pointerId === drag.id && !menuOn) { cam.ty = clamp(cam.ty - (e.clientX - drag.x) * 0.004, -0.6, 0.6); cam.tp = clamp(cam.tp + (e.clientY - drag.y) * 0.003, -0.32, 0.4); drag.m += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; } });
@@ -151,7 +179,7 @@ function bind() {
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("contextmenu", (e) => e.preventDefault()); $("view").addEventListener("click", () => { Snd.start(); if (viewR) viewR(); });
   const press = (id, on, off) => { const b = $(id); b.addEventListener("pointerdown", (e) => { e.preventDefault(); Snd.start(); on(); }); if (off) for (const k of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(k, off); b.addEventListener("click", (e) => { if (e.detail === 0) { on(); if (off) setTimeout(off, 1000); } }); };
   press("bA", () => { key.a = 1; act(); }, () => (key.a = 0)); press("bM", () => menu(!menuOn)); press("bV", () => { cam.reset = true; Snd.play("pop"); }); press("bQ", () => (key.q = 1), () => (key.q = 0));
-  document.addEventListener("visibilitychange", () => Snd.hush(document.visibilityState === "hidden" ? 0 : 0.8)); cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
+  document.addEventListener("visibilitychange", () => { resetStick(); if (document.visibilityState === "hidden" && G.sc && !G.loading) keepAt(); Snd.hush(document.visibilityState === "hidden" ? 0 : 0.8); }); cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
 }
 
 // ---- カメラ ----
@@ -174,14 +202,17 @@ function update(dt) {
     let tx = (ix * cy + iy * sy) * v, ty = (-ix * sy + iy * cy) * v; if (P.boost > 0 && Math.hypot(ix, iy) < 0.1) { const q = [[0, 1], [0, -1], [1, 0], [-1, 0]][P.dir]; tx = q[0] * v; ty = q[1] * v; }
     if (pull && free) { const a = Math.hypot(pull.x - P.x, pull.y - P.y) || 1; tx += (pull.x - P.x) / a * pull.v; ty += (pull.y - P.y) / a * pull.v; }
     if (!G.stage) {
-      P.vx = lerp(P.vx, tx, Math.min(1, dt * sl)); P.vy = lerp(P.vy, ty, Math.min(1, dt * sl)); const gh = P.fx === "ic_kaitou" && G.sc.room !== 1, r = 7, stuck = blocked(P.x, P.y), ok = (x, y) => gh && !G.sc.room || stuck || P.h > 2.2 || !(blocked(x - r, y) || blocked(x + r, y) || blocked(x, y - 5) || blocked(x, y + 2));
+      P.vx = lerp(P.vx, tx, Math.min(1, dt * sl)); P.vy = lerp(P.vy, ty, Math.min(1, dt * sl)); const gh = P.fx === "ic_kaitou" && G.sc.room !== 1, r = 7, stuck = !fits(P.x, P.y), ok = (x, y) => gh && !G.sc.room || stuck || P.h > 2.2 || fits(x, y);
       const nx = P.x + P.vx * dt, ny = P.y + P.vy * dt; if (ok(nx, P.y)) P.x = nx; else P.vx = 0; if (ok(P.x, ny)) P.y = ny; else P.vy = 0;
       const sp = Math.hypot(P.vx, P.vy); P.mov = sp > 14; if (P.mov) { P.dir = Math.abs(P.vx) > Math.abs(P.vy) * 0.9 ? (P.vx > 0 ? 2 : 3) : P.vy > 0 ? 0 : 1; const o = P.step; P.step += sp * dt / 15; if ((o / 3 | 0) !== (P.step / 3 | 0) && !P.air && !car) Snd.play("step", G.sc.step); }
       if (P.air) { P.vh -= (P.fx === "ic_hasu" ? (P.vh < 0 ? 4 : 14) : 16) * dt; if (P.fx === "ic_hasu") P.vh = Math.max(P.vh, -2.2); P.h += P.vh * dt; if (P.h <= 0) { P.h = 0; P.vh = 0; P.air = false; P.sq = 1; Snd.play("step", G.sc.step); } }
+      // はなれ小島や壁の中に入りこんだら、最後に立っていた場所へ、ぴょんと戻す
+      if (!G.lock && !P.auto && P.h < 0.1) { if (!RC) { RC = reachMap(); if (!RC.has(P.x, P.y)) RC = { n: 0, has: () => true }; } if (!stuck && RC.has(P.x, P.y)) { P.safe = [P.x, P.y]; P.off = 0; } else if (!gh || G.sc.room) { P.off = (P.off || 0) + dt; if (P.off > 0.7) { P.off = 0; burst(P.x, P.y, 0.4, { n: 10, v: 2, c: [1, 1, 1] }); [P.x, P.y] = P.safe; P.vx = P.vy = 0; P.vh = 4; P.h = 0.2; P.air = true; Snd.play("pop"); } } }
+      if ((G.kt = (G.kt || 0) + dt) > 2) { G.kt = 0; keepAt(); }
       if (car && sp > 180 && Math.random() < dt * 30) burst(P.x - P.vx * 0.06, P.y - P.vy * 0.06, 0.3, { n: 2, v: 1, c: [1, 0.5, 0.15], glow: 1, s: 0.8, u: [64, 0, 64, 64], g: -2, life: 0.4 });
     }
     near = null; let nd = 1e9;
-    for (const e of G.ents) { e.sq = Math.max(0, (e.sq || 0) - dt * 2.4); if (e.mv) e.mv(G.t); if (e.kv) { e.x += e.kv[0] * dt; e.y += e.kv[1] * dt; e.ro = (e.ro || 0) + dt * 14; if ((e.kv[2] -= dt) < 0) { e.kv = null; e.ro = 0; } } if (e.vh !== undefined) { e.jh = (e.jh || 0) + e.vh * dt; e.vh -= 14 * dt; if (e.jh <= 0) { e.jh = 0; e.vh = undefined; } } if (e.upd && !(freeze > 0)) e.upd(e, dt); if (call > 0 && e.come && dist(e, P) > 40 && dist(e, P) < 700) { const a = dist(e, P); e.x += dx(P, e) / a * 90 * dt; e.y += dy(P, e) / a * 90 * dt; e.hop = Math.abs(Math.sin(G.t * 9)) * 0.3; } else if (e.come && call <= 0 && !e.mv) e.hop = 0; if (e.fn && !e.hide && (!e.when || e.when())) { const d = dist(e, P), r = e.reach || 46, d2 = d / r - (typeof e.mark === 'number' ? 1 : 0); if (d < r && d2 < nd && free) { nd = d2; near = e; } } if (e.touch && !e.hide && free && dist(e, P) < (e.tr || 24)) { const f = e.touch; if (!e.tk || G.t - e.tk > 1.2) { e.tk = G.t; f(e); } } }
+    for (const e of G.ents) { e.sq = Math.max(0, (e.sq || 0) - dt * 2.4); if (e.mv) e.mv(G.t); if (e.kv) { e.x += e.kv[0] * dt; e.y += e.kv[1] * dt; e.ro = (e.ro || 0) + dt * 14; if ((e.kv[2] -= dt) < 0) { e.kv = null; e.ro = 0; } } if (e.vh !== undefined) { e.jh = (e.jh || 0) + e.vh * dt; e.vh -= 14 * dt; if (e.jh <= 0) { e.jh = 0; e.vh = undefined; } } if (e.upd && !(freeze > 0)) try { e.upd(e, dt); } catch (x) { console.error(G.id, e.id, x.message); e.upd = null; } if (call > 0 && e.come && dist(e, P) > 40 && dist(e, P) < 700) { const a = dist(e, P); e.x += dx(P, e) / a * 90 * dt; e.y += dy(P, e) / a * 90 * dt; e.hop = Math.abs(Math.sin(G.t * 9)) * 0.3; } else if (e.come && call <= 0 && !e.mv) e.hop = 0; if (e.fn && !e.hide && (!e.when || e.when())) { const d = dist(e, P), r = e.reach || 46, d2 = d / r - (typeof e.mark === 'number' ? 1 : 0); if (d < r && d2 < nd && free) { nd = d2; near = e; } } if (e.touch && !e.hide && free && dist(e, P) < (e.tr || 24)) { const f = e.touch; if (!e.tk || G.t - e.tk > 1.2) { e.tk = G.t; f(e); } } }
     if (key.q && G.id !== "yume" && !trans) { held += dt; if (held > 0.8) { held = 0; key.q = 0; home(); } } else held = 0;
     if (G.sc.upd && !viewR) G.sc.upd(dt); if (G.stage && G.stage.upd && !viewR) G.stage.upd(dt);
   }
@@ -252,7 +283,7 @@ function frame(ms) {
 (async () => {
   if (document.readyState === "loading") await new Promise((r) => addEventListener("DOMContentLoaded", r));
   try { E = new Engine($("c")); } catch (e) { console.error(e.message); $("ng").hidden = false; return; } try { CE = new Clay(E); } catch (e) { console.error(e.message); CE = null; }
-  D = await (await fetch("data.json?v=32")).json(); bind(); await load(DEBUG ? "yume" : "yume"); dots(); $("ld").remove();
+  D = await (await fetch("data.json?v=33")).json(); bind(); const back = DEBUG && !/resume/.test(location.search) ? null : resume(); await load(back ? back.id : "yume", back ? back.at : null); if (back && back.fx && st.fx.includes(back.fx)) P.fx = back.fx; dots(); $("ld").remove();
   addEventListener('unhandledrejection', (e) => { if (e.reason === 0) e.preventDefault(); }); if (DEBUG) window.N = { shot: (n, s) => clayLoad(n).then(() => { G.shot = { n, t0: G.t - s, gen: G.gen, talk: 1e9 }; }), G, P, cam, st, post, load, update, draw, setFx, act, menu, key, E, find, D, blocked, viewOn: () => !!viewR, get near() { return near; }, get trans() { return trans; }, get view() { return viewR; }, SC, run(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
   requestAnimationFrame(frame);
 })();
