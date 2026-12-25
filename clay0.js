@@ -1,6 +1,6 @@
 // 粘土のミニチュアの、描画の下ごしらえ
 "use strict";
-const VER = 33;
+const VER = 34;
 const H = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 `;

@@ -164,7 +164,7 @@ class Engine {
   // 絵を読む。src は a/ の中の名前
   load(src, rep) {
     const e = this.tx[src]; if (e) return e.p; const o = (this.tx[src] = { ok: 0, w: 1, h: 1 });
-    return (o.p = new Promise((res) => { let n = 0; const go = () => { const im = new Image(); im.onload = () => { const gl = this.gl; o.t = this.texFrom(im); if (rep) for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.REPEAT); o.w = im.width; o.h = im.height; o.ok = 1; res(o); }; im.onerror = () => (++n < 4 ? setTimeout(go, 600 * n) : res(o)); im.src = `a/${src}.webp?v=33`; }; go(); }));
+    return (o.p = new Promise((res) => { let n = 0; const go = () => { const im = new Image(); im.onload = () => { const gl = this.gl; o.t = this.texFrom(im); if (rep) for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.REPEAT); o.w = im.width; o.h = im.height; o.ok = 1; res(o); }; im.onerror = () => (++n < 4 ? setTimeout(go, 600 * n) : res(o)); im.src = `a/${src}.webp?v=34`; }; go(); }));
   }
   drop(keep) { for (const k in this.tx) if (k !== "#" && !keep.has(k) && this.tx[k].ok) { this.gl.deleteTexture(this.tx[k].t); delete this.tx[k]; } }
   rt(w, h, depth, shadow) {

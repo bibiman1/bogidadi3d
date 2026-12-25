@@ -48,7 +48,7 @@ const SC = {
     enter() {
       on("pot", { fn: play(async (e) => { await shot(e, { d: tall() ? 12 : 9 }); await view("v_pot"); await say("ki", "……", 1); }), reach: 74, mark: 2.6 });
       on("poster", { fn: play(async () => { await view("v_poster"); }), reach: 60 });
-      on("radio", { fn: play(async () => { Snd.play("steam"); await say("radio", "……あすの金星は、晴れ……", 3.4); }), reach: 60 });
+      on("radio", { fn: play(async () => { Snd.play("steam"); await say("radio", "……きょうの金星は、無風、92気圧、456℃、雲……", 3.4); }), reach: 60 });
       on("chair", { fn: play(async (e) => {
         P.vx = P.vy = 0; await say("ki", "……", 1.4); await shot(e, { d: tall() ? 13 : 9, p: 0.36 }, 2); G.lights.push({ x: e.x, y: e.y + 6, z: 2, r: 13, c: [1.2, 0.85, 0.5], halo: 8 }); Snd.play("light"); await wait(1.6); await say("ki", "ちゃん", 1.8);
         await view(["v_table", "v_road"]); setF("chan"); await wait(0.6);
@@ -103,7 +103,7 @@ const SC = {
     scatter: [{ s: ["@sagi_w1", "@sagi_w2", "@sagi_w4", "@sagi_w5"], n: 34, sp: 90 }],
     draw(Q) { const T = E.tx["v/hills"]; if (T && T.ok) for (let i = -1; i < 2; i++) Q({ t: "v/hills", u: [0, 0, 480, 44], X: X3(cam.x) * 0.9 + i * 100, Y: -1.5, Z: Z3(cam.y) - 72, w: 100, h: 9, k: 2, em: 0.95, nofog: 1 }); },
     enter() {
-      if (fl_('flew') && !got('ic_hasu')) play(async () => { await wait(1); await say('ki', '……', 1.2); await give('ic_hasu'); })();
+      
       for (let i = 0; i < 6; i++) { const [x, y] = W(200 + i * 120, 60 + (i * 47) % 150); ent({ s: "@sagi_w" + (1 + (i % 5)), x, y, upd: (e, dt) => { if (dist(e, P) < 70 && !e.fly) { e.fly = 1; e.vv = [Math.random() * 120 - 30, -60]; Snd.play("whistle"); } if (e.fly) { e.h += dt * 3.2; e.x += e.vv[0] * dt; e.y += e.vv[1] * dt; e.ro = Math.sin(G.t * 16) * 0.12; if (e.h > 24) e.hide = 1; } } }); }
       hot(288, 520, () => { Snd.play("knock"); G.go("kasumi_hangar", "door", { k: "black", d: 0.6, snd: "page" }); }, { mark: 2.6, reach: 60 });
       hot(528, 296, play(async () => { if (!fl_("jump")) { await say("ki", "とどかない", 1.6); return; } P.dir = 1; await camTo({ x: W(560, 0)[0], y: W(0, 200)[1], h: 1, d: tall() ? 30 : 24, p: 0.34 }, 1.4); P.vh = 11; P.air = true; Snd.play("jump"); const [, y1] = W(0, 176), y0 = P.y, t0 = G.t; P.auto = [0, 0]; while (G.t - t0 < 1.25) { P.y = lerp(y0, y1, (G.t - t0) / 1.25); await wait(0.01); } P.auto = null; Snd.play("clang"); burst(P.x, P.y, 0.1, { n: 14, v: 2, c: [1, 0.8, 0.86] }); await wait(0.7); await go("kasumi_cockpit", "door", { k: "black", d: 0.8 }); }), { mark: 1, reach: 50 });
@@ -158,7 +158,7 @@ const SC = {
       // 河川敷の単結晶
       const tu = spr("@rise_tube"); const cr = ent({ s: "@rise_tube", id: "tube", x: R_.x + 448, y: R_.y + 262, sc: 1.62, al: 0.72, em: 0.15, light: [0.6, 0.8, 1, 16, 2.4] }); for (let i = 0; i < 3; i++) ent({ s: "@rise_tube", x: cr.x, y: cr.y - 14 - i * 14, sc: 1.62, al: 0.34, c: [0.8, 0.94, 1, 0.2] });
       hot(R_.x + 448 - ox, R_.y + 280 - oy, play(async () => {
-        if (!fl_("order")) { await say("ki", "……", 1.2); return; } if (!fl_("tag")) { Snd.play("pop"); setF("tag"); await view("v_nifuda"); } P.dir = 1; await camTo({ x: cr.x, y: cr.y, h: 3, d: tall() ? 34 : 24, p: 0.14 }, 2.4); P.hide = 1; Snd.play("light"); burst(cr.x, cr.y, 2, { n: 80, v: 7, c: [0.7, 0.9, 1], glow: 1, s: 0.6, u: [64, 0, 64, 64], g: -0.6, life: 3 }); await wait(1); await view("v_inside"); await go("suzuki_rise", null, { d: 1.2, c: [1, 0.85, 0.7] });
+        if (!fl_("order")) { await say("ki", "……", 1.2); return; } if (!fl_("tag")) { await say("ki", "……", 1); await camTo({ x: ox + 272, y: oy + 236, h: 1.4, d: tall() ? 24 : 18, p: 0.24 }, 0.1); Snd.play("clang"); await wait(1.8); return; } P.dir = 1; await camTo({ x: cr.x, y: cr.y, h: 3, d: tall() ? 34 : 24, p: 0.14 }, 2.4); P.hide = 1; Snd.play("light"); burst(cr.x, cr.y, 2, { n: 80, v: 7, c: [0.7, 0.9, 1], glow: 1, s: 0.6, u: [64, 0, 64, 64], g: -0.6, life: 3 }); await wait(1); await view("v_inside"); await go("suzuki_rise", null, { d: 1.2, c: [1, 0.85, 0.7] });
       }), { mark: 5.4, reach: 120 });
       G.lights.push({ x: cr.x, y: cr.y - 20, z: 3, r: 20, c: [0.5, 0.7, 0.9] });
     } },
@@ -199,24 +199,7 @@ const SC = {
   padre: { sheet: "padre", places: [{ rep: 1, m: "padre.akichi", open: 20, skip: ["pb_1", "pb_2", "pb_3", "pb_4", "pb_5", "pb_6", "pb_7", "pb_8", "pb_9", "pb_10", "t_zori", "fg_akichi_pole", "fg_akichi_pipes"] }], start: [230, 268], face: 2, step: "soft", music: M("wood", 60, 47, [0, _, _, _, 0, _, _, _, 0, _, 0, _, 0, 0, _, _], 0.45),
     cam: { p: 0.3 }, env: { L: [2048, 1536], base: "b_akichi", top: 0x8a7482, hor: 0xc79c8e, bot: 0x7e6a68, sun: [-0.9, 0.5], sunC: 0xffb488, sunK: 0.32, amb: 0.86, ambC: 0xffefe8, sky: [0, 0, 0.8, 0], fog: [20, 46], gloss: 0.1, bloom: 0.5, thr: 0.78, rays: 0.18, sat: 0.94, grade: [0.65, 0.6, 0.6] },
     scatter: [{ s: ["s_akichi"], n: 0, sp: 190, r: 8, glow: [0.8, 0.5, 0.25, 7, 3.6] }, { s: ["@fg_akichi_pipes"], n: 12, sp: 200, r: 50 }],
-    enter() {
-      G.lights.push({ x: W(230, 0)[0], y: W(0, 200)[1], z: 3.8, r: 11, c: [1, 0.66, 0.34], halo: 3 }); const pa = on("padre", { reach: 62 }), B = ["b_denden", "b_kobosi", "b_hato", "b_daruma", "b_tora", "b_inu"], seats = B.map((b, i) => W(300 + (i % 3) * 34, 262 + (i / 3 | 0) * 26));
-      for (const b of B) on(b, { come: 1, upd: wander(26, 20), fn: (e) => { e.vh = 3; Snd.play("voice", 66); } });
-      const showT = play(async () => {
-        for (let i = 0; i < 3; i++) { Snd.play("clack"); if (i === 1) say("padre", "カチ　カチ", 1.6); await wait(0.6); } B.forEach((b, i) => { const e = find(b); if (e) { e.upd = null; mv(e, seats[i][0], seats[i][1], 1.6, 6).catch(() => {}); } }); const [kx, ky] = W(385, 292), x0 = P.x, y0 = P.y, t0 = G.t; while (G.t - t0 < 1.6) { const k = (G.t - t0) / 1.6; P.x = lerp(x0, kx, k); P.y = lerp(y0, ky, k); P.mov = true; P.step += 0.12; await wait(0.01); } P.mov = false; P.dir = 1;
-        await camTo({ x: W(420, 0)[0], y: W(0, 236)[1], h: 1.6, d: tall() ? 21 : 14, p: 0.22 }, 1.8); Snd.play("clack"); for (const k of ["kami1", "kami2", "kami3", "kami4"]) { await view(k); Snd.play("clack"); }
-        // 引き出しがあき、ひとり入っていく
-        const r = spr("@padre_fig_open") || spr("@padre_open"); if (r && pa) { pa.t = r[0]; pa.u = r[1]; } Snd.play("whir"); G.lights.push({ x: pa.x - 40, y: pa.y + 6, z: 1.4, r: 10, c: [1.4, 1.1, 0.6], halo: 6, id: "dr", end: G.t + 13 }); await wait(0.8); const v = find("b_daruma"); if (v) { await mv(v, pa.x - 34, pa.y + 4, 3, 7); v.vh = 4; await wait(0.5); burst(v.x, v.y, 1, { n: 26, v: 2.4, c: [1, 0.92, 0.7], glow: 1, s: 0.5, u: [64, 0, 64, 64], g: -1.4, life: 2 }); v.hide = 1; Snd.play("ring"); } await wait(1.4); await say("ki", "……", 1.2);
-        pull = { x: pa.x - 30, y: pa.y + 10, v: 66 }; G.pullT = G.t; G.pa = pa; camBack().catch(() => {});
-      }); if (pa) { pa.fn = showT; } hot(385, 270, () => showT(), { mark: 0.8, reach: 40, when: () => !pull && !G.gone });
-      hot(110, 250, play(async () => { Snd.play("pyu"); await wait(0.5); await say("ki", "……", 1.2); }), { mark: 3, reach: 60 });
-    },
-    upd() { // 引き寄せから、自分の足で歩いて離れる
-      if (!pull) return; if (Math.random() < 0.5) { const a = Math.random() * 6.28, r = 90 + Math.random() * 90; burst(pull.x + Math.cos(a) * r, pull.y + Math.sin(a) * r * 0.6, 0.5 + Math.random(), { n: 1, v: 0.1, c: [1, 0.9, 0.6], glow: 1, s: 0.35, u: [64, 0, 64, 64], g: 0, life: 0.8 }); } const d = Math.hypot(P.x - pull.x, P.y - pull.y);
-      if (d < 22) { pull = null; Snd.play("light"); flash([1, 0.97, 0.88], 1); G.go("padre_shiro", null, { d: 1.2, c: [1, 0.98, 0.92] }); } else if (d > 215 && G.t - G.pullT > 1) { pull = null; play(async () => { const pa = G.pa; await say("ki", "……", 1); const o = spr("@padre_fig"); if (o) { pa.t = o[0]; pa.u = o[1]; } await camTo({ x: pa.x + 40, y: pa.y, h: 1.6, d: tall() ? 24 : 17, p: 0.18 }, 1.4); Snd.play("clack"); mv(pa, pa.x + 420, pa.y + 10, 7).catch(() => {}); pa.flip = 0; const t0 = G.t; while (G.t - t0 < 5) { pa.al = clamp(1 - (G.t - t0 - 2) / 3, 0, 1); await wait(0.03); } pa.hide = 1; G.gone = 1; await view("v_padre"); await camBack(); if (!got("ic_ame")) { const [x, y] = W(500, 226); burst(x, y, 0.4, { n: 14, v: 2, glow: 1, s: 0.4, u: [64, 0, 64, 64], c: [1, 0.8, 0.4] }); const q = ent({ s: "@i_ame", id: "ame", x, y, bob: 0.08, h: 0.1, halo: [1, 0.7, 0.3, 3, 0.6], fn: play(async (e) => { e.hide = 1; await give("ic_ame"); }) }); } })(); } } },
-  padre_shiro: { sheet: "void", start: [0, 0], step: "soft", music: M("pad", 30, 57, [0, _, _, 7, _, _, 12, _], 0.6), rev: 0.9,
-    env: { L: [512, 512], base: "b_void", top: 0xffffff, hor: 0xfffdf6, bot: 0xfff8ea, sun: [0, 1.2], sunC: 0xffffff, sunK: 0.4, amb: 0.8, fog: [8, 20], gloss: 0.5, bloom: 0.3, thr: 0.9 },
-    enter() { play(async () => { await wait(2.4); await view(["v_window", "v_stage", "v_flight", "v_final", "v_inside", "v_glow", "v_finish"], { ms: 1500 }); await say("ki", "ちゃん？", 2); await wait(1); await say("ki", "……", 1.6); G.back = 1; await go("padre", null, { d: 2, c: [1, 1, 1] }); })(); } },
+    enter() {} },
 
   // ---- 9 きこりと金星 ----
   kinsei: { sheet: "kinsei", places: [{ m: "kinsei.sancho", open: 16, fe: 26 }], start: [215, 205], face: 2, step: "hard", fall: "rain", music: M("organ", 112, 43, [0, _, 1, _, 0, _, 6, _, 0, _, 1, _, 7, 6, 1, _], 0.4),
@@ -239,8 +222,8 @@ const SC = {
     enter() {
       const b = on("bomber", { k: 1, x: W(551, 0)[0], y: W(0, 452)[1], h: 0.5, sc: 1.15 }), step = () => st.flags.bom || 0; const sh = ent({ s: "@bomber_shadow", x: b.x, y: b.y, k: 1, h: 0.3, al: 0.45, sc: 1.15, hide: 1 }); G.bomber = b; for (const c of ["crew1", "crew2", "crew3"]) on(c, { come: 1, fn: () => { find(c).vh = 3; say(c, step() < 3 ? "カン　カン" : "……", 1.1); } });
       G.ents.filter((e) => /^porter/.test(e.id || "")).forEach((e, i) => { const x0 = e.x, y0 = e.y; e.upd = () => { const k = (G.t * 0.35 + i * 0.05) % 1; e.hop = Math.abs(Math.sin(G.t * 7 + i)) * 0.14; e.x = x0 - k * 26; e.y = y0 + k * 6; }; });
-      if (got("ic_ribbon")) { b.u = (spr("@bomber_dmg") || [0, b.u])[1]; }
-      const mk = (x, y, n, fn) => hot(x, y, fn, { mark: 1.4, reach: 52, when: () => step() === n && !got("ic_ribbon") });
+      if (step() > 2) setF("bom", 0);
+      const mk = (x, y, n, fn) => hot(x, y, fn, { mark: 1.4, reach: 52, when: () => step() === n });
       mk(531, 540, 0, play(async () => { Snd.play("pop"); setF("bom", 1); burst(P.x, P.y, 1, { n: 10, v: 2, c: [0.9, 0.2, 0.2] }); await say("crew1", "カン", 0.9); const i = spr("@i_ribbon"); G.hold = { s: "@i_ribbon", t: G.t }; await wait(1.4); G.hold = null; }));
       mk(600, 540, 1, play(async () => { Snd.play("knock"); setF("bom", 2); shake(0.15); await say("crew2", "カン　カン", 1); Snd.play("engine"); await wait(0.6); }));
       const fly = play(async () => {
@@ -250,7 +233,7 @@ const SC = {
         await view(["v_fly1", "v_fly2", "v_fly3", "v_fly4", "v_fly5"], { ms: 700 }); await wait(0.4); await camTo({ x: P.x, y: P.y - 60, h: 3, d: tall() ? 24 : 18, p: 0.1 }, 1.4); await say("ki", "……", 1.8); flash([1, 0.98, 0.9], 1); await wait(0.5); Snd.play("salvo"); shake(0.6);
         await view(Array.from({ length: 16 }, (_, i) => "v_rain" + String(i + 1).padStart(2, "0")), { ms: 420, each: (i) => { if (i % 3 === 0) Snd.play(i % 2 ? "far" : "boom"); } }); await wait(1.2); await say("crew1", "ブン……", 1.6); // 帰ってくる
         const dm = spr("@bomber_dmg_spin"); b.t = dm[0]; b.u = dm[1]; b.hide = false; sh.hide = false; const t1 = G.t, xa = x0 - 900; while (G.t - t1 < 6) { const k = (G.t - t1) / 6, e = 1 - (1 - k) ** 2, h = Math.max(0, 1 - k * 1.5) * 13; b.x = lerp(xa, x0, e); b.h = 0.5 + h; b.ro = Math.sin(k * 14) * 0.06 * (1 - k); sh.x = b.x + h * 14; sh.y = b.y + h * 20; sh.al = clamp(0.45 - h * 0.018, 0.08, 1); if (cam.cine) { cam.cine.x = b.x; cam.cine.y = b.y; cam.cine.p = 0.42; cam.cine.d = tall() ? 38 : 30; } if (Math.random() < 0.5) burst(b.x - 60, b.y + (Math.random() - 0.5) * 120, b.h, { n: 2, v: 0.8, c: [0.16, 0.15, 0.16], s: 1.4, u: [128, 0, 64, 64], g: -1.8, life: 1.8 }); await wait(0.01); }
-        Snd.play("clang"); shake(0.4); sh.hide = 1; const d2 = spr("@bomber_dmg"); b.u = d2[1]; await wait(0.8); c.forEach((q) => { if (q) q.vh = 4; }); await say("crew1", "カン　カン", 1.4); Snd.play("shutter"); flash([1, 1, 1], 0.8); await wait(0.6); setF("bom", 0); await give("ic_ribbon");
+        Snd.play("clang"); shake(0.4); sh.hide = 1; const d2 = spr("@bomber_dmg"); b.u = d2[1]; await wait(0.8); c.forEach((q) => { if (q) q.vh = 4; }); await say("crew1", "カン　カン", 1.4); Snd.play("shutter"); flash([1, 1, 1], 0.8); await wait(0.6); setF("bom", 4); bomOffer();
       }); mk(774, 566, 2, fly); on("flag", { ro: 0, upd: (e) => { e.ro = Math.sin(G.t * 3) * 0.06; } });
     } },
 

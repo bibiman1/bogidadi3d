@@ -69,9 +69,9 @@ async function load(id, at) {
   const sc = SC[id], gen = ++G.gen, want = ["void.s"], v = sc.env; G.loading = true;
   if (sc.sheet) want.push(sc.sheet + ".s"); if (v.base) want.push(v.base); for (const p of sc.places || []) { want.push(p.m + ".g"); if (D.places[p.m].wall) want.push(p.m + ".w"); } for (const b of [].concat(sc.need || [])) want.push(b);
   await Promise.all(want.map((w) => E.load(w, /^b_/.test(w)))); if (CS[id]) await clayLoad(id); if (gen !== G.gen) return; if (CE) CE.trim(["core", "fx", "chars", ...((CS[id] || {}).groups || [])]); E.drop(new Set(want));
-  const [az, el] = v.sun; G.id = id; G.sc = sc;
+  const [az, el] = v.sun; G.from = G.id; G.look = 0; G.id = id; G.sc = sc;
   G.env = { L: [0, 0], fog: [36, 84], curve: 0.0011, gloss: 0, bloom: 0.5, thr: 0.8, shK: 0.75, rays: 0, con: 1.06, wc: [0.2, 0.35, 0.6], sky: [0, 0, 0, 0], grade: [0.62, 0.62, 0.62], dof: 0.85, bk: G.sc.room ? 0.02 : 1, ...v, top: hex(v.top), hor: hex(v.hor), bot: hex(v.bot), sunC: hex(v.sunC).map((c) => c * v.sunK), amb: hex(v.ambC || 0xffffff).map((c) => c * v.amb), sunDir: [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)], skyP: v.sky || [0, 0, 0, 0] };
-  G.ents = []; G.scat = []; G.lights = []; parts = []; G.stage = null; G.extra = null; pull = null; freeze = call = 0; cam.cine = null; cam.k = 0; P.hide = false; P.hat = false; P.al = 1; P.h = P.vh = 0; P.air = false; $("bub").innerHTML = ""; G.lock = 0; G.busy = 0; G.shot = null; viewR = null; { const v = $("view"); v.hidden = true; v.classList.remove("on", "clay"); } P.auto = null; P.slow = 0; P.sink = 0; P.spin = 0; P.boost = 0; G.falling = 0; G.holdFade = 0; post.inv = 0; post.zoomb = 0; RC = null; resetStick();
+  G.ents = []; G.scat = []; G.lights = []; parts = []; G.stage = null; G.extra = null; pull = null; freeze = call = 0; cam.cine = null; cam.k = 0; P.hide = false; P.hat = false; P.carry = null; P.tint = null; G.bomOff = 0; P.al = 1; P.h = P.vh = 0; P.air = false; $("bub").innerHTML = ""; G.lock = 0; G.busy = 0; G.shot = null; viewR = null; { const v = $("view"); v.hidden = true; v.classList.remove("on", "clay"); } P.auto = null; P.slow = 0; P.sink = 0; P.spin = 0; P.boost = 0; G.falling = 0; G.holdFade = 0; post.inv = 0; post.zoomb = 0; RC = null; resetStick();
   G.places = (sc.places || []).map((p) => { const fx_ = MASK[p.m]; if (fx_) p = { ...p, free: [...(p.free || []), ...(fx_.free || [])], wall: fx_.wall }; const d = D.places[p.m]; return { x: -d.w / 2, y: -d.h / 2, w: d.w, h: d.h, d, ...p }; });
   for (const p of G.places) {
     const d = p.d, skip = p.skip || [];
@@ -97,7 +97,7 @@ function view(name, o = {}) {
   if (CE) { const l = [].concat(name), F = typeof FILM !== "undefined" && FILM[l[0]]; if (F || CS[l[0]]) return clayView(F ? [F[0]] : l.filter((n) => CS[n]), F ? { ...o, ms: F[1] * 1000, n: l.length, film: 1 } : o); }
   return new Promise((res) => {
     const v = $("view"), list = [].concat(name); let i = 0; G.lock++; v.hidden = false; void v.offsetWidth; v.classList.add("on");
-    const show = () => { const u = `url(a/v/${list[i]}.webp?v=33)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
+    const show = () => { const u = `url(a/v/${list[i]}.webp?v=34)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
     const end = () => { clearInterval(tm); viewR = null; v.classList.remove("on"); setTimeout(() => { if (!viewR) v.hidden = true; }, 500); G.lock = Math.max(0, G.lock - 1); res(); };
     let tm = 0; show(); if (o.ms) tm = setInterval(() => { if (++i >= list.length) end(); else { show(); if (o.each) o.each(i); } }, o.ms);
     viewR = () => { if (o.hold) return; if (o.ms) return end(); Snd.play("page"); if (++i >= list.length) end(); else show(); }; Snd.play("page");
@@ -123,10 +123,13 @@ const mv = (e, x, y, s, hop = 0) => { const a = { x: e.x, y: e.y, t: G.t }, g = 
 const flash = (c = [1, 1, 1], v = 1) => { G.flash = v; G.fc = c; }, shake = (a) => (shakeA = Math.max(shakeA, a));
 function burst(x, y, h, o = {}) { const n = o.n || 20, p = []; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, b = Math.acos(1 - 2 * Math.random()), q = (o.v || 3) * (0.5 + Math.random() * 0.6); p.push([X3(x), h, Z3(y), Math.cos(a) * Math.sin(b) * q, Math.cos(b) * q + (o.up || 0), Math.sin(a) * Math.sin(b) * q * (o.flat ?? 1), Math.random()]); } parts.push({ p, c: o.c || [1, 1, 1], g: o.g ?? 5, t: 0, life: o.life || 1, s: o.s || 0.14, glow: o.glow, u: o.u || [0, 0, 8, 8], drag: o.drag ?? 0.9 }); if (parts.length > 60) parts.shift(); }
 async function give(ic, name) { const i = FX.indexOf(ic); if (!st.fx.includes(ic)) st.fx.push(ic); save(); G.hold = { s: ic, t: G.t }; Snd.play("get"); burst(P.x, P.y, 2.2, { n: 40, v: 4, c: [1, 0.88, 0.55], glow: 1, s: 0.5, u: [64, 0, 64, 64], life: 1.4, g: 1 }); await camTo({ x: P.x, y: P.y, h: 1.5, d: tall() ? 12 : 9, p: 0.22 }, 1); await wait(1.7); G.hold = null; setFx(ic); dots(); await wait(0.5); }
-G.go = (id, at, o = {}) => { if (trans && !trans.sw) return; Snd.play(o.snd || "go"); trans = { t: 0, id, at, k: o.k || "warp", d: o.d || 0.9, c: o.c }; };
+G.go = (id, at, o = {}) => { if (trans && !trans.sw) return; Snd.play(o.snd || "go"); if (G.id === "yume" && !o.k && id !== "saigo") { trans = { t: 0, id, at, k: "crt", d: G.crt ? 1.2 : 3.0 }; G.crt = 1; return; } trans = { t: 0, id, at, k: o.k || "warp", d: o.d || 0.9, c: o.c }; };
+// まろうど(D493、D494): 見ている画面がブラウン管になり、電源が切れるように一本の線へしぼむ
+const crt = (u) => { const f = $("crt"), v = $("c"); if (u < 0) { f.hidden = true; v.style.transform = v.style.borderRadius = ""; document.body.classList.remove("crt"); return; } if (f.hidden) { f.hidden = false; document.body.classList.add("crt"); Snd.play("shutter"); }
+  const a = Math.min(1, u / 0.35), b = clamp((u - 0.72) / 0.16, 0, 1), c = clamp((u - 0.88) / 0.1, 0, 1); if (b > 0 && !f.off) { f.off = 1; Snd.play("zip"); } if (b <= 0) f.off = 0; f.style.setProperty("--a", a); f.style.setProperty("--b", 1 - b); f.style.setProperty("--l", b * (c > 0.9 ? 0 : 1)); f.style.setProperty("--w", 1 - c); v.style.borderRadius = a * 9 + "vmin"; v.style.transform = `translateX(${Math.sin(u * 90) * a * 1.4}px) scale(${1 - a * 0.10},${(1 - a * 0.10) * Math.max(0.003, (1 - b) ** 2)})`; post.warp = 0; };
 const go = (id, at, o) => { G.go(id, at, o); return new Promise(() => {}); };
 // いまいる場面をおぼえておく。電話が重くて読みなおしになっても、部屋ではなく、そこから続ける
-const PARENT = { kasumi_flight: ["kasumi", "slip"], suzuki_rise: ["suzuki", "south"], noroi_race: ["noroi", null], padre_shiro: ["padre", null], nagato_swan: ["nagato", "pier"], nagato_seiha: ["nagato_kansen", "door"], nagato_hanabi: ["nagato", "ryokan"], saigo: ["yume", null] };
+const PARENT = { kasumi_flight: ["kasumi", "slip"], suzuki_rise: ["suzuki", "south"], noroi_race: ["noroi", null], nagato_swan: ["nagato", "pier"], nagato_seiha: ["nagato_kansen", "door"], nagato_hanabi: ["nagato", "ryokan"], saigo: ["yume", null] };
 function keepAt() { try { const q = PARENT[G.id], fx = P.fx; sessionStorage.setItem(SAVE + "_at", JSON.stringify(q ? { id: q[0], at: q[1], fx, t: Date.now() } : { id: G.id, at: [Math.round(P.safe[0] - G.o[0]), Math.round(P.safe[1] - G.o[1])], fx, t: Date.now() })); } catch (e) { /* その回かぎり */ } }
 const resume = () => { try { const q = JSON.parse(sessionStorage.getItem(SAVE + "_at") || "null"); return q && SC[q.id] && Date.now() - q.t < 6e5 ? q : null; } catch (e) { return null; } };
 const home = () => { if (G.loading || G.id === "saigo" || (G.id === "yume" && !trans)) return; if (trans && !trans.sw) { trans.id = "yume"; trans.at = null; return; } closeView(); Snd.play("wake"); trans = { t: 0, id: "yume", k: "wake", d: 0.8 }; };
@@ -165,7 +168,7 @@ const KM = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l",
 const stick = () => { if (DEBUG && window._stick) return window._stick; let x = (key.r ? 1 : 0) - (key.l ? 1 : 0) + joy.x, y = (key.d ? 1 : 0) - (key.u ? 1 : 0) + joy.y; const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y]; };
 function dots() { $("dots").innerHTML = [null, ...FX].map((f) => (f ? `<i class="${st.fx.includes(f) ? "have" : ""} ${P.fx === f ? "on" : ""}" ${st.fx.includes(f) ? `style="${icon(f)}"` : ""}></i>` : `<i class="have ${P.fx ? "" : "on"}">・</i>`)).join(""); }
 const ICO = "ic_kori ic_poppo ic_hasu ic_mango ic_nouhin ic_kaizu ic_fuda ic_ame ic_slice ic_pizza ic_ribbon ic_kaitou ic_ehagaki u1 u2 u3 u4 u5 u6 k_pizza_top".split(" "), icoAt = (n) => { const i = ICO.indexOf(n.replace("@", "")); return i < 0 ? null : [i % 5, (i / 5) | 0]; };
-const icon = (f) => { const q = icoAt(f); if (q) return `background:url(a/icons.webp?v=33) -${q[0] * 30}px -${q[1] * 30}px/150px 120px`; const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=33) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
+const icon = (f) => { const q = icoAt(f); if (q) return `background:url(a/icons.webp?v=34) -${q[0] * 30}px -${q[1] * 30}px/150px 120px`; const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=34) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
 function menu(on) { if (on && (trans || G.lock || G.stage)) return; menuOn = on; document.body.classList.toggle("menu", on); if (on) { dots(); camTo({ x: P.x, y: P.y, h: 0.7, d: tall() ? 10 : 7, p: 0.16 }, 0.6).catch(() => {}); P.dir = 0; } else if (cam.cine) camBack(0.6).catch(() => {}); }
 function pick(d) { const o = [null, ...FX.filter((f) => st.fx.includes(f))]; setFx(o[(o.indexOf(P.fx) + d + o.length) % o.length]); dots(); }
 function bind() {
@@ -183,13 +186,13 @@ function bind() {
 }
 
 // ---- カメラ ----
-function camBase() { const t = tall(), c = G.sc.cam || {}; return { x: P.x, y: P.y, h: 0.9 + P.h * 0.5 + (CE && CS[G.id] && CS[G.id].up || 0), d: (c.d || 1) * (CE && CS[G.id] ? CS[G.id].d : 1) * (t ? 24 : 20) * lerp(1, P.sc, 0.5) + (P.boost > 0 ? 2 : 0), p: ((CE && CS[G.id] && CS[G.id].p) || c.p || (G.sc.room ? 0.5 : 0.4)) + cam.tp, yaw: cam.ty, fov: c.fov || 0.62 }; }
+function camBase() { const t = tall(), c = G.sc.cam || {}, lk = ease(Math.min(1, G.look || 0)); return { x: P.x, y: P.y, h: 0.9 + lk * 5 + P.h * 0.5 + (CE && CS[G.id] && CS[G.id].up || 0), d: (c.d || 1) * (CE && CS[G.id] ? CS[G.id].d : 1) * (t ? 24 : 20) * lerp(1, P.sc, 0.5) + (P.boost > 0 ? 2 : 0), p: ((CE && CS[G.id] && CS[G.id].p) || c.p || (G.sc.room ? 0.5 : 0.4)) + cam.tp - lk * 0.36, yaw: cam.ty, fov: c.fov || 0.62 }; }
 function camNow() { let c = camBase(); if (cam.cine) { const k = ease(cam.k); c = Object.fromEntries(Object.keys(c).map((q) => [q, lerp(cam.out ? c[q] : cam.from[q], cam.cine[q], k)])); } return c; }
 function camSnap() { Object.assign(cam, camNow()); }
 
 // ---- 動かす ----
 function update(dt) {
-  G.t += dt; for (let i = G_wait.length - 1; i >= 0; i--) { const w = G_wait[i]; if (w[3] !== G.gen) { G_wait.splice(i, 1); w[2](0); } else if (G.t >= w[0]) { G_wait.splice(i, 1); w[1](); } }
+  G.t += dt; if (G.look > 0 && !(trans && trans.t < 0.3)) G.look -= dt / 2.8; for (let i = G_wait.length - 1; i >= 0; i--) { const w = G_wait[i]; if (w[3] !== G.gen) { G_wait.splice(i, 1); w[2](0); } else if (G.t >= w[0]) { G_wait.splice(i, 1); w[1](); } }
   // 視点を戻す: ボタンは、視点を動かしたときだけ出る
   if (cam.reset) { const k = Math.exp(-dt * 7); cam.ty *= k; cam.tp *= k; if (drag.id !== null || Math.abs(cam.ty) + Math.abs(cam.tp) < 0.004) { if (drag.id === null) cam.ty = cam.tp = 0; cam.reset = false; } }
   { const m = !cam.reset && Math.abs(cam.ty) + Math.abs(cam.tp) > 0.05; if (m !== cam.moved) { cam.moved = m; $("bV").hidden = !m; } }
@@ -218,7 +221,7 @@ function update(dt) {
   }
   for (const b of parts) { b.t += dt; const k = 1 - dt * b.drag; for (const p of b.p) { p[0] += p[3] * dt; p[1] += p[4] * dt; p[2] += p[5] * dt; p[4] -= b.g * dt; p[3] *= k; p[4] *= k; p[5] *= k; if (p[1] < 0.03 && b.g > 0 && !b.glow) { p[1] = 0.03; p[3] = p[5] = 0; } } } parts = parts.filter((b) => b.t < b.life);
   G.lights = G.lights.filter((l) => !l.end || l.end > G.t);
-  if (trans && !G.loading) { trans.t += dt; const u = trans.t / trans.d; if (!trans.sw) { post.fade = clamp(u * 1.3 - 0.25, 0, 1); post.warp = trans.k === "warp" ? u * u : 0; post.fc = trans.c || (trans.k === "black" ? [0.02, 0.02, 0.04] : trans.k === "warp" ? G.env.hor : [1, 1, 1]); if (u >= 1) { trans.sw = 1; const q = trans; load(q.id, q.at).then(() => { q.t = 0; if (q.k === "warp" && !q.c) post.fc = G.env.hor; }); } } else { post.fade = clamp(1 - u, 0, 1); post.warp = trans.k === "warp" ? (1 - u) ** 2 * 0.8 : 0; if (u >= 1) { post.fade = post.warp = 0; trans = null; } } } else if (!trans && !G.loading && !G.holdFade) post.fade = Math.max(0, post.fade - dt);
+  if (trans && !G.loading) { trans.t += dt; const u = trans.t / trans.d; if (trans.k === "crt" && !trans.sw) { crt(u); if (u >= 1) { trans.sw = 1; post.fade = 1; post.fc = [0, 0, 0]; const q = trans; load(q.id, q.at).then(() => { q.t = 0; q.d = 0.9; q.k = "black"; post.fc = [0, 0, 0]; crt(-1); }); } } else if (!trans.sw) { post.fade = clamp(u * 1.3 - 0.25, 0, 1); post.warp = trans.k === "warp" ? u * u : 0; post.fc = trans.c || (trans.k === "black" ? [0.02, 0.02, 0.04] : trans.k === "warp" ? G.env.hor : [1, 1, 1]); if (u >= 1) { trans.sw = 1; const q = trans; load(q.id, q.at).then(() => { q.t = 0; if (q.k === "warp" && !q.c) post.fc = G.env.hor; }); } } else { post.fade = clamp(1 - u, 0, 1); post.warp = trans.k === "warp" ? (1 - u) ** 2 * 0.8 : 0; if (u >= 1) { post.fade = post.warp = 0; trans = null; } } } else if (!trans && !G.loading && !G.holdFade) post.fade = Math.max(0, post.fade - dt);
   if (G.sc && !G.loading) { const c = camNow(), k = cam.cine ? 1 : 1 - Math.exp(-dt * 6); if (G.stage && G.stage.cam) Object.assign(cam, { x: 0, y: 0, h: 1, d: 20, p: 0.2, fov: 0.62, yaw: 0 }, G.stage.cam()); else for (const q of ["x", "y", "h", "d", "p", "yaw", "fov"]) cam[q] = lerp(cam[q], c[q], k); }
 }
 
@@ -283,7 +286,7 @@ function frame(ms) {
 (async () => {
   if (document.readyState === "loading") await new Promise((r) => addEventListener("DOMContentLoaded", r));
   try { E = new Engine($("c")); } catch (e) { console.error(e.message); $("ng").hidden = false; return; } try { CE = new Clay(E); } catch (e) { console.error(e.message); CE = null; }
-  D = await (await fetch("data.json?v=33")).json(); bind(); const back = DEBUG && !/resume/.test(location.search) ? null : resume(); await load(back ? back.id : "yume", back ? back.at : null); if (back && back.fx && st.fx.includes(back.fx)) P.fx = back.fx; dots(); $("ld").remove();
+  D = await (await fetch("data.json?v=34")).json(); bind(); const back = DEBUG && !/resume/.test(location.search) ? null : resume(); await load(back ? back.id : "yume", back ? back.at : null); if (back && back.fx && st.fx.includes(back.fx)) P.fx = back.fx; dots(); $("ld").remove();
   addEventListener('unhandledrejection', (e) => { if (e.reason === 0) e.preventDefault(); }); if (DEBUG) window.N = { shot: (n, s) => clayLoad(n).then(() => { G.shot = { n, t0: G.t - s, gen: G.gen, talk: 1e9 }; }), G, P, cam, st, post, load, update, draw, setFx, act, menu, key, E, find, D, blocked, viewOn: () => !!viewR, get near() { return near; }, get trans() { return trans; }, get view() { return viewR; }, SC, run(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
   requestAnimationFrame(frame);
 })();

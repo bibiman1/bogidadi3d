@@ -1,0 +1,4 @@
+// node mdl.js group a,b,c out  : 形の見本を並べて撮る
+const fs=require("fs");const L=require("./libv.js");(async()=>{const {p,close}=await L.start({viewport:{width:1200,height:620}},"?debug");await p.waitForFunction(()=>window.N,{timeout:60000});
+await p.evaluate(async([g,l])=>{N.G.stop=1;await N.load("yume");N.post.fade=0;const M=l.split(",");CS._m={shot:1,groups:[g],...LI.flat,...land("white"),v:{at:[0,1.6,0],w:Math.max(8,M.length/2*5),h:9,tw:8,p:.35,yaw:0,push:0},draw({put},t){M.forEach((m,i)=>{const n=Math.ceil(M.length/2);put(m,{x:((i%n)-(n-1)/2)*4.8,y:0,z:i<n?-3:3,s:1,r:.4})})}};await N.shot("_m",1);N.draw();window._s=document.getElementById("c").toDataURL("image/jpeg",.9)},[process.argv[2],process.argv[3]]);
+fs.writeFileSync("rm/"+process.argv[4],Buffer.from((await p.evaluate(()=>_s)).split(",")[1],"base64"));await close()})();

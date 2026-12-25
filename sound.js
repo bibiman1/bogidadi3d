@@ -73,6 +73,8 @@ const Snd = (() => {
     rev: () => { const t = c.currentTime; for (let i = 0; i < 9; i++) tone(t + i * 0.055, 60 + i * 11, "sawtooth", 0.004, 0.1, 0.16, out, 44); nz(t, 240, 0.7, 0.7, 0.3, "lowpass"); },
     horn: () => { const t = c.currentTime; for (const n of [57, 61, 64]) tone(t, f(n), "sawtooth", 0.02, 0.5, 0.06); },
     chime: () => { const t = c.currentTime;[76, 80, 83, 88].forEach((n, i) => tone(t + i * 0.09, f(n), "sine", 0.004, 1, 0.1)); },
+    cheer: () => { const t = c.currentTime; for (let i = 0; i < 70; i++) { const a = t + Math.random() ** 0.7 * 2.4, h = 240 + Math.random() * 420; tone(a, h, "sawtooth", 0.12, 0.7 + Math.random() * 1.1, 0.011, wet, h * (1.05 + Math.random() * 0.2)); } nz(t, 1050, 0.7, 4.4, 0.16); nz(t + 0.3, 620, 0.8, 4, 0.14); for (let i = 0; i < 60; i++) nz(t + 0.4 + Math.random() * 2.8, 1500 + Math.random() * 1200, 1.6, 0.05, 0.03); },
+    chiri: () => { const t = c.currentTime; [[1190, 0], [1262, 0.03], [1180, 0.34], [1130, 0.4]].forEach(([h, d]) => { tone(t + d, h, "sine", 0.002, 0.9, 0.06, out, h * 0.94); tone(t + d, h * 2.71, "triangle", 0.001, 0.12, 0.03); }); },
     clap: () => { for (let i = 0; i < 46; i++) nz(c.currentTime + Math.random() * 1.6, 1500 + Math.random() * 1200, 1.6, 0.05, 0.05); },
     pinpon: () => { const t = c.currentTime; tone(t, f(88), "triangle", 0.004, 0.4, 0.14); tone(t + 0.22, f(84), "triangle", 0.004, 0.7, 0.14); },
     bu: () => tone(c.currentTime, 110, "square", 0.01, 0.6, 0.08),
