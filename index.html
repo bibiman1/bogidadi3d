@@ -4,44 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ぼぎだぢ 立体版</title>
-<meta name="claude:search" content="ぼぎだぢを、言葉のない立体の探索に作り替えたブラウザゲーム。きーの部屋から歩き出し、端のない十二の世界をさまよって、変わった姿を集める。白い部屋、雪の湖、蓮の沼、夜の海、赤い劇場などの低ポリゴンの景色。散歩ゲーム、探索ゲーム。">
+<meta name="claude:search" content="ドット絵が飛び出す絵本のように立ち上がる、ぼぎだぢの立体版。きーの部屋から歩き出し、雪の湖、文化祭の中庭、鈴木商店、夜の港、砂漠のレース場など十二の断片をめぐって、それぞれの出来事に立ち会うブラウザゲーム。探索ゲーム、HD-2D ふうの冒険。">
+<meta name="description" content="飛び出す絵本の中を歩く、ぼぎだぢの立体版">
 <style>
 @font-face{font-family:Dot;src:url(font/DotGothic16-Regular.woff2) format("woff2");font-display:swap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#eef0f5;color:#24222c;font:16px/1.5 Dot,"Hiragino Kaku Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf1;color:#24222c;font:16px/1.5 Dot,"Hiragino Kaku Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.b{position:fixed;border:0;border-radius:50%;background:rgba(20,18,28,.42);color:#fff;display:grid;place-items:center;font:15px/1 Dot,sans-serif;touch-action:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-.b:active{background:rgba(20,18,28,.66)}
+#ld{position:fixed;inset:0;background:#f3f4f8;display:grid;place-items:center}
+#ld i{width:46px;height:30px;border-radius:50%;background:#f3e8bb;box-shadow:inset 0 -6px 0 #dccb8f;animation:h .7s ease-in-out infinite alternate}
+@keyframes h{to{transform:translateY(-14px) scale(.96,1.05)}}
+.b{position:fixed;border:0;border-radius:50%;background:rgba(20,18,28,.5);color:#fff;display:grid;place-items:center;font:15px/1 Dot,sans-serif;touch-action:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:opacity .4s}
+.b:active{background:rgba(20,18,28,.75)}
 .b:focus-visible{outline:3px solid #f08a3c;outline-offset:3px}
 #bA{right:22px;bottom:34px;width:84px;height:84px;font-size:19px}
 #bM{right:122px;bottom:26px;width:58px;height:58px}
 #bQ{right:26px;bottom:140px;width:58px;height:58px}
 #bQ svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.home #bQ,.menu #bQ,.staged #bM{display:none}
+.movie .b{opacity:.18}
+.movie::before,.movie::after{content:"";position:fixed;left:0;right:0;height:7vh;background:#000;z-index:1;pointer-events:none}
+.movie::before{top:0}.movie::after{bottom:0}
 #joy{position:fixed;display:none;width:120px;height:120px;border-radius:50%;background:rgba(20,18,28,.18);border:2px solid rgba(255,255,255,.35);pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.72)}
-.awake #bQ,.menu #bQ{display:none}
-#dots{position:fixed;left:0;right:0;top:9vh;display:none;justify-content:center;gap:9px;pointer-events:none}
+#dots{position:fixed;left:50%;transform:translateX(-50%);top:max(7vh,20px);width:min(94vw,360px);display:none;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
 .menu #dots{display:flex}
-#dots i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-#dots i.have{background:rgba(255,255,255,.85)}
-#dots i.on{background:#f08a3c;border-color:#fff;transform:scale(1.5)}
-#ng{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#eef0f5}
-#ng[hidden]{display:none}
+#dots i{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;border:2px solid rgba(255,255,255,.5);background:rgba(10,10,18,.35);color:#fff;font-style:normal}
+#dots i.have{background-color:rgba(10,10,18,.6);border-color:#fff}
+#dots i.on{border-color:#ffb04a;box-shadow:0 0 0 3px #ffb04a}
+#bub .b{position:fixed;left:0;top:0;border-radius:3px;background:#000;border:2px solid #fff;box-shadow:0 0 0 2px #000;padding:7px 12px;font-size:17px;line-height:1.4;white-space:nowrap;z-index:2;display:block;opacity:1;pointer-events:none}
+#view{position:fixed;inset:0;z-index:5;background:#08070c;opacity:0;transition:opacity .45s;overflow:hidden;cursor:pointer}
+#view.on{opacity:1}#view[hidden]{display:none}
+#vb{position:absolute;inset:-60px;background:center/cover;filter:blur(34px) saturate(1.3) brightness(.62)}
+#vf{position:absolute;left:0;right:0;top:50%;height:min(60vw,100vh);transform:translateY(-50%);background:center/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+#vf.tallp{height:min(75vw,100vh)}
+#vf.z{animation:z 9s ease-out both}
+@keyframes z{from{transform:translateY(-50%) scale(1)}to{transform:translateY(-50%) scale(1.07)}}
+#view::after{content:"";position:absolute;inset:0;background:radial-gradient(transparent 55%,rgba(0,0,0,.5))}
+#mini{position:fixed;inset:0;z-index:3;display:grid;place-items:center}
+#mini i{display:block}
+.pz{position:relative;width:270px;height:270px;display:grid;place-items:center;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
+.ln{position:absolute;left:0;top:133px;width:270px;height:4px;background:#fff;box-shadow:0 0 0 2px #000}
+.ln.cut{background:#5a1c10;box-shadow:none;height:5px}
+#mini.quiz{align-items:end;padding-bottom:23vh;pointer-events:none}
+.qz{display:grid;gap:14px;justify-items:center;pointer-events:auto}
+.sh{background:#fff6dc;border:4px solid #000;box-shadow:0 0 60px rgba(255,240,200,.7);padding:10px 34px;display:grid;place-items:center}
+.sh i{filter:brightness(0)}.ans .sh i{filter:none}
+.op{display:flex;gap:10px}
+.op button{width:84px;height:84px;display:grid;place-items:center;background:#000;border:3px solid #fff;border-radius:4px;padding:0;cursor:pointer}
+.op button.on{border-color:#ffb04a;box-shadow:0 0 0 4px #ffb04a}.op button.ok{background:#2c7a3c}
+#ng{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#eef0f5;z-index:9}#ng[hidden]{display:none}
 </style>
 </head>
-<body class="awake">
-<canvas id="c" aria-label="白い部屋と、その外の景色。矢印キーで歩き、スペースで調べる"></canvas>
+<body class="home">
+<canvas id="c" aria-label="飛び出す絵本のような景色。矢印キーで歩き、スペースで調べる"></canvas>
+<div id="bub"></div>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="dots" aria-hidden="true"></div>
 <button class="b" id="bA" aria-label="しらべる、力をつかう">A</button>
 <button class="b" id="bM" aria-label="すがたをかえる">すがた</button>
 <button class="b" id="bQ" aria-label="長く押すと部屋へもどる"><svg viewBox="0 0 44 44"><circle id="ring" cx="22" cy="22" r="20" fill="none" stroke="#f6d08a" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126"/></svg>もどる</button>
+<div id="view" hidden><div id="vb"></div><div id="vf"></div></div>
+<div id="ld"><i></i></div>
 <div id="ng" hidden>この端末のブラウザでは、立体の描画(WebGL2)が使えないようです。</div>
-<script src="engine.js?v=2"></script>
-<script src="models.js?v=2"></script>
-<script src="worlds.js?v=2"></script>
-<script src="sound.js?v=2"></script>
-<script src="main.js?v=2"></script>
+<script src="engine.js?v=20"></script>
+<script src="sound.js?v=20"></script>
+<script src="scenes.js?v=20"></script>
+<script src="stages.js?v=20"></script>
+<script src="main.js?v=20"></script>
 </body>
 </html>
