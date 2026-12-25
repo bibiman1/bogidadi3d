@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ぼぎだぢ 立体版</title>
-<meta name="claude:search" content="ぼぎだぢを、言葉のない立体の夢歩きに作り替えたブラウザゲーム。ふとんで眠り、端のない十二の世界をさまよって、変わった姿を集める。白い部屋、雪の湖、蓮の沼、夜の海、赤い劇場などの低ポリゴンの景色。探索ゲーム、夢日記ふうの散歩ゲーム。">
+<meta name="claude:search" content="ぼぎだぢを、言葉のない立体の探索に作り替えたブラウザゲーム。きーの部屋から歩き出し、端のない十二の世界をさまよって、変わった姿を集める。白い部屋、雪の湖、蓮の沼、夜の海、赤い劇場などの低ポリゴンの景色。散歩ゲーム、探索ゲーム。">
 <style>
 @font-face{font-family:Dot;src:url(font/DotGothic16-Regular.woff2) format("woff2");font-display:swap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eef0f5;color:#24222c;
 #bQ svg{position:absolute;inset:0;transform:rotate(-90deg)}
 #joy{position:fixed;display:none;width:120px;height:120px;border-radius:50%;background:rgba(20,18,28,.18);border:2px solid rgba(255,255,255,.35);pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.72)}
-.awake #bQ,.awake #bM,.menu #bQ{display:none}
+.awake #bQ,.menu #bQ{display:none}
 #dots{position:fixed;left:0;right:0;top:9vh;display:none;justify-content:center;gap:9px;pointer-events:none}
 .menu #dots{display:flex}
 #dots i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
@@ -31,17 +31,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eef0f5;color:#24222c;
 </style>
 </head>
 <body class="awake">
-<canvas id="c" aria-label="夢の景色。矢印キーで歩き、スペースで調べる"></canvas>
+<canvas id="c" aria-label="白い部屋と、その外の景色。矢印キーで歩き、スペースで調べる"></canvas>
 <div id="joy" aria-hidden="true"><div id="knob"></div></div>
 <div id="dots" aria-hidden="true"></div>
 <button class="b" id="bA" aria-label="しらべる、力をつかう">A</button>
 <button class="b" id="bM" aria-label="すがたをかえる">すがた</button>
-<button class="b" id="bQ" aria-label="長く押すとおきる"><svg viewBox="0 0 44 44"><circle id="ring" cx="22" cy="22" r="20" fill="none" stroke="#f6d08a" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126"/></svg>おきる</button>
+<button class="b" id="bQ" aria-label="長く押すと部屋へもどる"><svg viewBox="0 0 44 44"><circle id="ring" cx="22" cy="22" r="20" fill="none" stroke="#f6d08a" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126"/></svg>もどる</button>
 <div id="ng" hidden>この端末のブラウザでは、立体の描画(WebGL2)が使えないようです。</div>
-<script src="engine.js"></script>
-<script src="models.js"></script>
-<script src="worlds.js"></script>
-<script src="sound.js"></script>
-<script src="main.js"></script>
+<script src="engine.js?v=2"></script>
+<script src="models.js?v=2"></script>
+<script src="worlds.js?v=2"></script>
+<script src="sound.js?v=2"></script>
+<script src="main.js?v=2"></script>
 </body>
 </html>

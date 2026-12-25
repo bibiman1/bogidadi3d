@@ -1,4 +1,4 @@
-// 夢の世界の設計図。scatter = ばらまく景色(端がつながって無限にくり返す)、things = ひとつだけの物・住人
+// 世界の設計図。scatter = ばらまく景色(端がつながって無限にくり返す)、things = ひとつだけの物・住人
 // act は、そばで A を押したとき。言葉は出さない。
 "use strict";
 const S2 = (m, n, s, o = {}) => ({ m, n, s, ...o });
@@ -9,15 +9,10 @@ const FROM = ["lake", "haihei", "kasumi", "banana", "suzuki", "takara", "noroi",
 const DOOR = { lake: ["kuruma", 0.4], haihei: ["bed", 0.75], kasumi: ["ekrano", 0.09], banana: ["yashi", 0.32], suzuki: ["nagaya", 0.34], takara: ["fune", 0.42], noroi: ["bogicar", 0.8], padre: ["terebi", 0.9], kinsei: ["venera", 0.65], bomber: ["bomber", 0.13], keiji: ["ana", 0.5], nagato: ["ship", 0.065] };
 
 const WORLD = {
-  // きーの部屋(起きているとき)
-  heya: { ...DEF, L: 1000, typ: 7, g1: 0xf3f4f7, g2: 0xe6e8ee, top: 0xffffff, hor: 0xf4f5f8, bot: 0xe8eaf0, sunC: 0xfff4e4, sunK: 0.5, amb: 0.78, fog: [16, 40], curve: 0, gloss: 0.35, bloom: 0.12, thr: 0.99, sat: 1.05, start: [1.2, 1.6, 2.6], step: "wood", rev: 0.5,
-    things: [{ m: "tatami", x: 0, z: 0, y: 0 }, { m: "chabudai", x: 0.7, z: -0.2, r: 1.1 }, { m: "hondana", id: "hondana", x: -0.6, z: -2.5, r: 1.3 }, { m: "futon", x: -1.85, z: 1.1, act: (G) => G.sleep(), mark: 1.2 }, { m: "tobira", id: "tobira", x: 4, z: -12, r: 1, hide: true, act: (G) => G.go("saigo") }],
-    music: { k: "box", bpm: 52, root: 57, n: [0, null, 7, null, 12, null, null, 4, null, 7, null, null, null, 11, null, null], d: 0.12 } },
-
-  // 眠りの入り口。白い平らな場所に、十二の台
-  yume: { ...DEF, L: 120, typ: 7, g1: 0xeceef4, g2: 0xd6dae6, top: 0xdfe4f0, hor: 0xf6f7fb, bot: 0xe2e5ee, sunC: 0xfff2e2, sunK: 0.5, amb: 0.74, fog: [18, 46], gloss: 0.5, bloom: 0.15, thr: 0.98, start: [0, 0, 0], step: "wood", rev: 0.7,
+  // 白い平らな場所。まん中にきーの部屋、まわりに十二の台
+  yume: { ...DEF, L: 120, typ: 7, g1: 0xeceef4, g2: 0xd6dae6, top: 0xdfe4f0, hor: 0xf6f7fb, bot: 0xe2e5ee, sunC: 0xfff2e2, sunK: 0.5, amb: 0.74, fog: [18, 46], gloss: 0.5, bloom: 0.15, thr: 0.98, start: [1.2, 1.6, 0.3], step: "wood", rev: 0.7,
     scatter: [S2("waku", 7, [0.7, 1.7], { flat: 1, clear: 6 })],
-    things: [{ m: "tatami", x: 0, z: 0, y: -0.06, s: 0.7 }, ...FROM.map((w, i) => { const a = i * 2.4 + 0.5, d = 13 + i * 3.35; return { m: "dai", door: w, x: Math.cos(a) * d, z: Math.sin(a) * d, r: 1.4, act: (G) => G.go(w), mark: 3.6 }; })],
+    things: [{ m: "tatami", x: 0, z: 0, y: 0 }, { m: "chabudai", x: -0.9, z: 0.3, r: 1.1 }, { m: "hondana", x: -0.6, z: -2.5, r: 1.3 }, { m: "tobira", x: -5, z: -12, r: 1, hide: true, act: (G) => G.go("saigo"), mark: 3.6 }, ...FROM.map((w, i) => { const a = i * 2.4 - 1.47, d = 13 + i * 3.35; return { m: "dai", door: w, x: Math.cos(a) * d, z: Math.sin(a) * d, r: 1.4, act: (G) => G.go(w), mark: 3.6 }; })],
     pi: 0.35, music: { k: "organ", bpm: 40, root: 50, n: [0, null, 3, null, 7, null, 2, null], d: 0.35 } },
 
   lake: { ...DEF, L: 128, g1: 0xeaf0fa, g2: 0xd4dff0, top: 0x1d2c5c, hor: 0x8fa2cf, bot: 0x5a6a96, sun: [2.4, 0.42], sunC: 0xb4c8ff, sunK: 0.62, sky: [0.9, 0.17, 1, 0], amb: 0.7, fog: [24, 58], waves: [[0.7, 1, 2, 0], [0.4, 3, -1, 1]], flats: [[0, -34, 17, -1.5], [22, 18, 6, 0.2]], wl: -0.7, wc: 0x9fd2ee, ice: true, start: [0, 10, 0], fall: "yuki", step: "snow",
@@ -97,7 +92,7 @@ const WORLD = {
     music: { k: "box", bpm: 46, root: 62, n: [0, null, 7, null, 9, null, 4, null, 2, null, 7, null, 0, null, null, null], d: 0.3 } },
 };
 
-// 夢は広い: 十二の世界は、書いた図面を引きのばして使う(ばらまく物もふやす)
+// 十二の世界は、書いた図面を引きのばして使う(ばらまく物もふやす)
 for (const id of FROM) {
   const w = WORLD[id], k = 1.45, L = Math.round((w.L * k) / 24) * 24;
   w.things = w.things.map((t) => (id === "padre" && t.x > 20 ? { ...t, x: t.x + 14, z: t.z + 10 } : { ...t, x: t.x * k, z: t.z * k }));

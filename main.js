@@ -1,4 +1,4 @@
-// 眠る、歩く、変わる、起きる。
+// 歩く、変わる、部屋へもどる。
 "use strict";
 {
   const $ = (i) => document.getElementById(i);
@@ -72,17 +72,15 @@
     // 線路
     if (id === "suzuki") { const d = []; for (let z = 0; z < L; z += 4) d.push(0, 0.02 + 0, z, 0, 1, 1, 1, 0, 0, 0, 0, 1); for (let i = 0; i < d.length; i += 12) d[i + 1] = ground(0, d[i + 2]); G.stat.push({ m: "rail", src: new Float32Array(d), buf: E.vbo(new Float32Array(12), E.gl.DYNAMIC_DRAW), n: 0 }); }
     // 部屋の本棚には、持ち帰った物が並ぶ
-    if (id === "heya") st.fx.forEach((f) => { const i = FX.indexOf(f), [m, s] = DOOR[FROM[i]]; th.push({ m, s: s * 0.24, x: -1.45 + (i % 3) * 0.85, z: -2.42, y: 0.15 + (i / 3 | 0) * 0.74, r: 0, al: 1, ry: 0.3, ph: 0, hop: 0, sq: 0 }); });
+    if (id === "yume") st.fx.forEach((f) => { const i = FX.indexOf(f), [m, s] = DOOR[FROM[i]]; th.push({ m, s: s * 0.24, x: -1.45 + (i % 3) * 0.85, z: -2.42, y: 0.15 + (i / 3 | 0) * 0.74, r: 0, al: 1, ry: 0.3, ph: 0, hop: 0, sq: 0 }); });
     const [x, z, ry] = at || w.start; Object.assign(P, { x, z, vx: 0, vz: 0, vy: 0, y: ground(x, z), ry: ry || 0, air: false, lie: 0 });
-    if (id === "heya") P.fx = null;
-    cam.yaw = id === "saigo" || id === "nagato" ? 0 : cam.yaw; if (id === "heya") cam.yaw = 0.5; if (id === "saigo") cam.yaw = 0;
+    cam.yaw = id === "saigo" || id === "nagato" ? 0 : cam.yaw; if (id === "yume") cam.yaw = 0.3; if (id === "saigo") cam.yaw = 0;
     if (w.pi && Math.random() < w.pi) { const a = Math.random() * 6.28; piE = { m: "pi", x: x + Math.cos(a) * 32, z: z + Math.sin(a) * 32, s: 1, r: 0, al: 1, ry: 0, ph: 0, hop: 0, sq: 0, b: "pi" }; th.push(piE); }
     if (FROM.includes(id) || id === "yume") if (Math.random() < 0.4) ev = { at: 12 + Math.random() * 40, k: ["ookii", "isu", "terebi", "inv", "gyoretsu", "mango"][Math.random() * 6 | 0] };
     post.pix = w.pix || 0; post.sat = w.sat; cx = 1e9; camSnap(); Snd.music(w.music, w.rev); near = null;
   }
   G.go = (id, at) => { if (trans) return; Snd.play("go"); trans = { t: 0, id, at, k: "warp" }; };
-  G.sleep = () => { if (trans) return; P.x = -1.85; P.z = 0.7; P.ry = 0; P.lie = 1; Snd.play("ring"); trans = { t: 0, id: "yume", k: "sleep" }; };
-  const wake = () => { if (trans || G.id === "heya" || ending) return; Snd.play("wake"); trans = { t: 0, id: "heya", k: "wake" }; };
+  const wake = () => { if (trans || G.id === "yume" || ending) return; Snd.play("wake"); trans = { t: 0, id: "yume", k: "wake" }; };
   G.tram = () => { const o = FROM.filter((w) => w !== "suzuki"); G.go(o[Math.random() * o.length | 0]); };
   function get(t) { t.done = true; if (!st.fx.includes(t.fx)) st.fx.push(t.fx); save(); setFx(t.fx); Snd.play("get"); burst(P.x, P.y + 1, P.z, [1, 0.9, 0.6], 40, 4); P.sq = 1; dots(); }
   function setFx(f) { if (P.fx === f) return; P.fx = f; Snd.play("change"); burst(P.x, P.y + 0.6, P.z, [1, 1, 1], 14, 2.4); P.sq = 1; if (P.sc > 1.5) P.sc = 1; big = 1; }
@@ -149,7 +147,7 @@
 
   // ---- 着がえ: きーの前へ回りこんで、左右でえらぶ ----
   function dots() { $("dots").innerHTML = [null, ...FX].map((f) => `<i class="${f && !st.fx.includes(f) ? "" : "have"} ${P.fx === f ? "on" : ""}"></i>`).join(""); }
-  function menu(on) { if (on && (G.mode !== "play" || trans || ending || G.id === "heya")) return; if (!on && G.mode !== "menu") return; G.mode = on ? "menu" : "play"; document.body.classList.toggle("menu", on); dots(); }
+  function menu(on) { if (on && (G.mode !== "play" || trans || ending)) return; if (!on && G.mode !== "menu") return; G.mode = on ? "menu" : "play"; document.body.classList.toggle("menu", on); dots(); }
   function pick(d) { const o = [null, ...FX.filter((f) => st.fx.includes(f))]; setFx(o[(o.indexOf(P.fx) + d + o.length) % o.length]); dots(); }
 
   // ---- 住人のふるまい ----
@@ -193,7 +191,7 @@
   function camAim() {
     if (G.mode === "menu") { const s = P.sc; return { e: [P.x + Math.sin(P.ry) * 4.4 * s, P.y + 1.5 * s, P.z + Math.cos(P.ry) * 4.4 * s], t: [P.x, P.y + 0.55 * s, P.z] }; }
     if (ending) return { e: [P.x + 5, 3 + ending.t * 0.55, P.z + 11 + ending.t * 0.35], t: [P.x - 1 - ending.t * 0.55, 1.4 + ending.t * 1.1, P.z - 4 - ending.t * 0.5] };
-    const d = (G.id === "heya" ? (innerHeight > innerWidth ? 11.5 : 8.6) : cam.d * (innerHeight > innerWidth ? 1.12 : 1)) * lerp(1, P.sc, 0.75) + (P.boost > 0 ? 1.5 : 0), c = Math.cos(cam.pitch), t = [P.x, P.y + 1.1 * P.sc, P.z];
+    const d = cam.d * (innerHeight > innerWidth ? 1.12 : 1) * lerp(1, P.sc, 0.75) + (P.boost > 0 ? 1.5 : 0), c = Math.cos(cam.pitch), t = [P.x, P.y + 1.1 * P.sc, P.z];
     // 大きな物の中にカメラが入るときは、きーのほうへ寄る
     let e, k = 1;
     for (; k > 0.3; k -= 0.07) {
@@ -213,12 +211,11 @@
     const free = G.mode === "play" && !trans && !ending, [ix, iy] = free ? mv() : [0, 0], m = Math.hypot(ix, iy), e = G.env;
     const wet = e.wl > raw(P.x, P.z) + 0.12 && !e.ice;
     let v = 5.2 * (P.fx === "honoo" ? 2.1 : P.fx === "koori" && (e.ice || wet || G.w.step === "snow") ? 1.55 : 1) * (P.boost > 0 ? 1.9 : 1) * lerp(1, P.sc, 0.45) * (wet && P.fx !== "koori" ? 0.78 : 1);
-    if (G.id === "heya") v = 3.6;
     const slide = P.fx === "honoo" ? 3 : P.fx === "koori" ? 2.2 : 11, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw);
     const tx = (ix * c - iy * s) * v, tz = (-ix * s - iy * c) * v; P.vx = lerp(P.vx, tx, Math.min(1, dt * slide)); P.vz = lerp(P.vz, tz, Math.min(1, dt * slide));
     if (P.boost > 0 && m < 0.1) { P.vx = Math.sin(P.ry) * v; P.vz = Math.cos(P.ry) * v; }
     P.x += P.vx * dt; P.z += P.vz * dt; const sp = Math.hypot(P.vx, P.vz); if (sp > 0.4) P.ry = turn(P.ry, Math.atan2(P.vx, P.vz), Math.min(1, dt * 10));
-    idle = sp > 0.3 ? 0 : idle + dt; if (m > 0.1 && Math.abs(ix) > 0.25 && drag.id === null && G.id !== "heya") cam.yaw -= ix * dt * 0.55;
+    idle = sp > 0.3 ? 0 : idle + dt; if (m > 0.1 && Math.abs(ix) > 0.25 && drag.id === null) cam.yaw -= ix * dt * 0.55;
     // ぶつかる
     if (P.fx !== "obake") {
       const hit = (x, z, r, y = 0) => { const dx = wd(P.x, x), dz = wd(P.z, z), l = Math.hypot(dx, dz), q = r + 0.55 * P.sc; if (l < q && l > 0.001 && P.y < y + 3.2) { P.x += dx / l * (q - l); P.z += dz / l * (q - l); } };
@@ -226,8 +223,7 @@
       for (const t of G.ents) if (t.r && !t.hide) { if (t.long) for (let q = -t.long; q <= t.long; q += 3) hit(t.x + Math.sin(t.ry) * q, t.z + Math.cos(t.ry) * q, t.r, 1); else if ((t.y || 0) < 3) hit(t.x, t.z, t.r * (t.fx || t.door ? 1 : t.s), 1); }
     }
     if (G.w.box) { P.x = clamp(P.x, -G.w.box, G.w.box); P.z = clamp(P.z, -G.w.box, G.w.box); }
-    if (G.id === "heya" && G.mode === "play") { const l = Math.hypot(P.x, P.z), q = st.fx.length >= 12 ? 13 : 11; if (l > q) { P.x *= q / l; P.z *= q / l; } }
-    const gy = G.id === "heya" && Math.max(Math.abs(P.x), Math.abs(P.z)) < 3 ? 0.06 : ground(P.x, P.z) - (wet ? 0.12 : 0);
+    const gy = G.id === "yume" && Math.max(Math.abs(P.x), Math.abs(P.z)) < 3 ? 0.06 : ground(P.x, P.z) - (wet ? 0.12 : 0);
     if (P.air) { P.vy -= (P.fx === "hasu" ? (P.vy < 0 ? 4.4 : 15) : P.vy < -1 ? 13 : 16) * dt; if (P.fx === "hasu") P.vy = Math.max(P.vy, -2.4); P.y += P.vy * dt; if (P.y <= gy) { P.y = gy; P.air = false; P.sq = 1; Snd.play("step", G.w.step); } } else P.y = lerp(P.y, gy + (P.fx === "obake" ? 0.35 + Math.sin(G.t * 2) * 0.12 : 0), Math.min(1, dt * 14));
     P.wob += sp * dt; stepD += sp * dt; if (stepD > 1.55 && !P.air) { stepD = 0; if (P.fx !== "obake" && P.fx !== "honoo") Snd.play("step", wet ? "water" : e.ice && raw(P.x, P.z) < e.wl ? "hard" : G.w.step); if (wet) burst(P.x, e.wl, P.z, [0.95, 0.97, 1], 5, 1.3, 5, 0.5); }
     if (P.fx === "honoo" && sp > 6 && Math.random() < dt * 24) burst(P.x - Math.sin(P.ry), P.y + 0.3, P.z - Math.cos(P.ry), [1, 0.5, 0.15], 4, 1.5, -2, 0.5);
@@ -235,16 +231,16 @@
     near = null; let nd = 1e9;
     for (const t of G.ents) { behave(t, dt); if (t.hide || t === piE) continue; const d = dist(t, P); if (t.act || t.fx || t.v) { const r = (t.near || 1.9 + t.r * (t.fx || t.door ? 1 : t.s)) + 0.35; if (d < r && d - r < nd) { nd = d - r; near = t; } } }
     if (ev) { ev.at -= dt; if (ev.at < 0 && free) { event(ev.k); ev = null; } }
-    if (key.q && free && G.id !== "heya") { held += dt; if (held > 0.9) { held = 0; key.q = 0; wake(); } } else held = 0;
+    if (key.q && free && G.id !== "yume") { held += dt; if (held > 0.9) { held = 0; key.q = 0; wake(); } } else held = 0;
     if (G.id === "saigo") saigo(dt);
     for (const b of parts) { b.t += dt; for (const p of b.p) { p[0] += p[3] * dt; p[1] += p[4] * dt; p[2] += p[5] * dt; p[4] -= b.g * dt; const k = 1 - dt * 0.9; p[3] *= k; p[4] *= k; p[5] *= k; } }
     parts = parts.filter((b) => b.t < b.life || (E.gl.deleteBuffer(b.buf), false));
     if (fall) for (const f of fall.d) { f[1] -= dt * (fall.m === "ha" ? 1.1 : 1.9); if (f[1] < 0) f[1] += 18; }
     // 移り変わり
     if (trans) {
-      trans.t += dt; const D = trans.k === "sleep" ? 1.6 : trans.k === "sink" ? 1 : 0.95, u = trans.t / D;
+      trans.t += dt; const D = trans.k === "sink" ? 1 : 0.95, u = trans.t / D;
       if (!trans.sw) {
-        post.fade = clamp(u * 1.25 - 0.2, 0, 1); post.warp = trans.k === "warp" ? u * u * 1.1 : 0; post.fc = trans.k === "sleep" ? [0.04, 0.05, 0.12] : trans.k === "warp" ? G.env.hor : [1, 1, 1]; if (trans.k === "sink") P.y -= dt * 2.4;
+        post.fade = clamp(u * 1.25 - 0.2, 0, 1); post.warp = trans.k === "warp" ? u * u * 1.1 : 0; post.fc = trans.k === "warp" ? G.env.hor : [1, 1, 1]; if (trans.k === "sink") P.y -= dt * 2.4;
         if (u >= 1) { const q = trans; load(q.id, q.at); if (q.k === "warp") post.fc = G.env.hor; trans = { ...q, sw: 1, t: 0 }; }
       } else { post.fade = clamp(1 - u, 0, 1); post.warp = trans.k === "warp" ? (1 - u) ** 2 * 0.9 : 0; if (u >= 1) { post.fade = post.warp = 0; trans = null; } }
     } else if (!ending) post.fade = Math.max(0, post.fade - dt * 0.8);
@@ -258,7 +254,7 @@
     P.x = clamp(P.x, -9, 9); P.z = Math.min(P.z, 6);
     for (const t of G.ents) if (t.way !== undefined && !t.lit && P.z < t.z + 5) { t.lit = 1; Snd.play("ring"); burst(t.x, 2.4, t.z, [1, 0.85, 0.5], 26, 2.6, 0.5, 1.6); }
     if (!ending && P.z < -167) { ending = { t: 0 }; menu(false); }
-    if (ending) { ending.t += dt; P.vx *= 0.9; P.vz *= 0.9; P.ry = turn(P.ry, Math.PI, dt * 2); post.fc = [1, 1, 1]; post.fade = clamp((ending.t - 17) / 5, 0, 1); if (ending.t > 23) { st.end++; save(); ending = null; load("heya"); post.fade = 1; } }
+    if (ending) { ending.t += dt; P.vx *= 0.9; P.vz *= 0.9; P.ry = turn(P.ry, Math.PI, dt * 2); post.fc = [1, 1, 1]; post.fade = clamp((ending.t - 17) / 5, 0, 1); if (ending.t > 23) { st.end++; save(); ending = null; load("yume"); post.fade = 1; } }
   }
 
   // ---- 描く ----
@@ -298,7 +294,7 @@
     if (P.fx === "ao") lights.push({ x: P.x, y: P.y + 1, z: P.z, r: 12 + P.glow * 26, c: [0.25, 0.7 + P.glow, 1.2 + P.glow], d: 0 });
     if (P.fx === "honoo") lights.push({ x: P.x, y: P.y + 0.6, z: P.z, r: 5, c: [0.9, 0.45, 0.1], d: 0 });
     lights.sort((a, b) => a.d - b.d); kiDraw(dyn);
-    const mk = near || (G.id === "heya" && G.ents.find((t) => t.m === "futon")); // 部屋では、ふとんの印がいつも見える
+    const mk = near;
     if (mk && G.mode === "play" && !trans && !ending) dyn.push({ m: "shirushi", nf: 1, tint: G.env.typ === 7 ? [0.94, 0.5, 0.2, 1] : undefined, d: F12(mk.x, (mk.y || (mk.y === 0 ? 0 : ground(mk.x, mk.z))) + (mk.mark || 2.4 * mk.s) + 0.25 + Math.sin(G.t * 4) * 0.12, mk.z, G.t * 2, 1, 1, 1, 0, 0, 0, 1) });
     for (const b of parts) { const d = new Float32Array(b.p.length * 12), k = (1 - b.t / b.life) * b.s; b.p.forEach((p, i) => d.set([p[0], p[1], p[2], 0, k, k, k, 0, 0, 0, 1, 1], i * 12)); const gl = E.gl; gl.bindBuffer(gl.ARRAY_BUFFER, b.buf); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); stat.push({ m: "tsubu", buf: b.buf, n: b.p.length, air: 1, tint: [...b.c, 1] }); }
     if (fall) { const n = fall.d.length, d = new Float32Array(n * 12), m = fall.m; fall.d.forEach((f, i) => { const x = P.x - 20 + ((f[0] - P.x + Math.sin(G.t * 0.7 + f[3]) * 0.8) % 40 + 40) % 40, z = P.z - 20 + ((f[2] - P.z + G.t * 0.6) % 40 + 40) % 40, s = m === "ha" ? 1 : 0.07 + (i % 5) * 0.022; d.set([x, P.y - 2 + f[1], z, G.t + f[3], s, s, s, 0, m === "ha" ? G.t * 2 + f[3] : 0, m === "ha" ? G.t + f[3] : 0, 0, 1], i * 12); }); const gl = E.gl; gl.bindBuffer(gl.ARRAY_BUFFER, fall.buf); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); stat.push({ m, buf: fall.buf, n, air: 1 }); }
@@ -313,11 +309,11 @@
     const raw = ms - last, dt = clamp(raw / 1000, 0, 0.05); last = ms;
     try { update(dt); draw(); } catch (e) { console.error(e.message, e.stack); G.stop = 1; }
     if (!DEBUG && ++n > 90 && document.visibilityState === "visible") { slow = Math.max(0, slow + (raw > 26 && raw < 200 ? 1 : -0.5)); if (slow > 70 && E.scale > 0.45) { E.scale *= 0.8; slow = 0; } }
-    $("ring").style.strokeDashoffset = 126 * (1 - Math.min(1, held / 0.9)); document.body.classList.toggle("awake", G.id === "heya");
+    $("ring").style.strokeDashoffset = 126 * (1 - Math.min(1, held / 0.9)); document.body.classList.toggle("awake", G.id === "yume");
   }
   document.addEventListener("visibilitychange", () => Snd.hush(document.visibilityState === "hidden" ? 0 : 0.8));
   cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
-  load("heya"); dots();
+  load("yume"); dots();
   if (DEBUG) window.NE = { G, P, cam, st, post, load, step: (d) => update(d), draw, setFx, act, menu, key, E, event, get near() { return near; }, get trans() { return trans; }, get ending() { return ending; } };
   requestAnimationFrame(frame);
 }
