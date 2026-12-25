@@ -16,7 +16,7 @@ const ridge = (Q, n, X, Y, Z, w, o = {}) => { const T = E.tx['v/' + n]; if (!T |
 const FAR = (t, sc, dist_, o = {}) => (Q) => { const T = E.tx[t]; if (!T || !T.ok) return; const u = o.u || [0, 0, T.w, T.h]; Q({ t, u, X: X3(cam.x) * 1 + (o.x || 0) - X3(cam.x - G.o[0]) * (o.par ?? 0.12), Y: o.y ?? -0.4, Z: Z3(cam.y) - dist_, w: u[2] * sc, h: u[3] * sc, k: 2, em: o.em ?? 1, nofog: 1, c: o.c }); };
 
 // 道の手前の松は、少しうしろへ(車ときーが、かくれないように)
-const lowPines = () => { for (const e of G.ents) if (/^s_pine/.test(e.s || '') && e.y > G.o[1] + 660) e.y += 120; };
+const lowPines = () => { for (const e of G.ents) if (/^s_pine/.test(e.s || '') && e.y > G.o[1] + 660) e.hide = 1; };
 
 const SC = {
   // ---- きーの部屋と、白い場所 ----
@@ -26,14 +26,14 @@ const SC = {
       ...FROM.flatMap((w, i) => { const a = i * 2.4 - 1.25, d = 215 + i * 44, x = Math.cos(a) * d, y = Math.sin(a) * d * 0.8; return [{ s: "@pedestal", id: "p_" + w, x, y, sc: 1.15, reach: 52, mark: 5.2, r: 20, fn: () => { find("f_" + w).vh = 5; G.go(w); } }, { s: "@frag_" + w, id: "f_" + w, x, y: y + 1, h: 2.35, sc: 1.25, bob: 0.07, em: 0.25, halo: got(FX[i]) ? [1, 0.75, 0.3, 5, 1.2] : null }]; })],
     enter() {
       const p = D.sheets.void.p; if (Math.random() < 0.5) ent(piEnt(420, 260)); G.extra = 1;
-      on("door", st.fx.length >= 12 ? { fn: play(async (e) => { Snd.play("light"); await shot(e, { d: tall() ? 16 : 12 }); const r = spr("@door_open"); e.u = r[1]; flash([1, 1, 1]); await wait(1.6); await go("saigo"); }), reach: 56, halo: [1, 0.95, 0.8, 7, 1.8] } : { hide: true });
+      on("door", st.fx.length >= 12 ? { fn: play(async (e) => { Snd.play("light"); await shot(e, { d: tall() ? 16 : 12 }); const r = spr("@door_open"); e.u = r[1]; e.open = G.t; flash([1, 1, 1]); await wait(1.6); await go("saigo"); }), reach: 56, halo: [1, 0.95, 0.8, 7, 1.8] } : { hide: true });
       st.fx.forEach((f) => { const i = FX.indexOf(f), n = "@omi_" + f.slice(3), r = p[n] ? n : "@" + f; ent({ s: r, x: (i % 6 - 2.5) * 22, y: -52 - (i / 6 | 0) * 22, sc: 1.1, em: 0.2 }); });
     } },
 
   // ---- 1 凍った湖と富士山 ----
   lake: { sheet: "lake", places: [{ m: "lake.lake", water: [0, 40, 350, 290], open: 26, skip: ["crack"], fe: 0 }], need: ["v/fuji", "v/v_road"], start: "west", face: 2, step: "snow", fall: "snow", music: M("box", 66, 62, [0, _, 7, 9, _, 12, _, 7, _, 4, _, _, 2, _, _, _]),
     cam: { p: 0.24 }, env: { L: [2048, 1536], base: "b_snow", top: 0x5f8ed0, hor: 0xe8f1fa, bot: 0xc8d8ea, sun: [-0.7, 0.5], sunC: 0xfff0d6, sunK: 0.42, amb: 0.7, ambC: 0xe8f0ff, sky: [0, 0, 0.5, 0], fog: [34, 78], gloss: 0.34, ice: 0, bloom: 0.12, thr: 0.98, shK: 0.9, grade: [0.6, 0.625, 0.66] },
-    scatter: [{ s: ["@s_pine", "@s_pine", "@s_pine", "@s_pine2"], n: 190, r: 9, sway: 0.006, sp: 46, gap: 150 }],
+    scatter: [{ s: ["@s_pine", "@s_pine", "@s_pine", "@s_pine2"], n: 300, r: 9, sway: 0.006, sp: 46, gap: 110 }],
     draw(Q) { ridge(Q, "fuji", X3(cam.x) - X3(cam.x - G.o[0] - 200) * 0.12, -8, Z3(cam.y) - 62, 66); },
     enter() {
       lowPines(); on("car", { fn: play(async (e) => { face(e); await say("ki", "ちゃん", 1.3); await shot(e, { d: tall() ? 11 : 8, p: 0.16 }); await wait(0.5); await view("v_window"); setF("window"); }), r: 0, light: [1, 0.8, 0.5, 5, 0.8] });

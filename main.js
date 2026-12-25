@@ -44,7 +44,7 @@ const find = (id) => G.ents.find((e) => e.id === id);
 async function load(id, at) {
   const sc = SC[id], gen = ++G.gen, want = ["void.s"], v = sc.env; G.loading = true;
   if (sc.sheet) want.push(sc.sheet + ".s"); if (v.base) want.push(v.base); for (const p of sc.places || []) { want.push(p.m + ".g"); if (D.places[p.m].wall) want.push(p.m + ".w"); } for (const b of [].concat(sc.need || [])) want.push(b);
-  await Promise.all(want.map((w) => E.load(w, /^b_/.test(w)))); if (gen !== G.gen) return; E.drop(new Set(want));
+  await Promise.all(want.map((w) => E.load(w, /^b_/.test(w)))); if (CS[id]) await clayLoad(id); if (gen !== G.gen) return; E.drop(new Set(want));
   const [az, el] = v.sun; G.id = id; G.sc = sc;
   G.env = { L: [0, 0], fog: [36, 84], curve: 0.0011, gloss: 0, bloom: 0.5, thr: 0.8, shK: 0.75, rays: 0, con: 1.06, wc: [0.2, 0.35, 0.6], sky: [0, 0, 0, 0], grade: [0.62, 0.62, 0.62], dof: 0.85, bk: G.sc.room ? 0.02 : 1, ...v, top: hex(v.top), hor: hex(v.hor), bot: hex(v.bot), sunC: hex(v.sunC).map((c) => c * v.sunK), amb: hex(v.ambC || 0xffffff).map((c) => c * v.amb), sunDir: [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)], skyP: v.sky || [0, 0, 0, 0] };
   G.ents = []; G.scat = []; G.lights = []; parts = []; G.stage = null; G.extra = null; pull = null; freeze = call = 0; cam.cine = null; cam.k = 0; P.hide = false; P.hat = false; P.al = 1; P.h = P.vh = 0; P.air = false; $("bub").innerHTML = ""; G.lock = 0;
@@ -56,7 +56,7 @@ async function load(id, at) {
   }
   const [mx, my] = G.places[0] ? [G.places[0].x, G.places[0].y] : [0, 0]; G.o = [mx, my];
   if (sc.ents) for (const o of sc.ents()) ent({ ...o, x: mx + o.x, y: my + o.y });
-  if (sc.scatter) { const r = rnd(id.length * 977 + id.charCodeAt(1) * 31), [LX, LY] = G.env.L; for (const s of sc.scatter) for (let i = 0, k = 0; i < s.n && k < s.n * 40; k++) { const x = (r() - 0.5) * LX, y = (r() - 0.5) * LY; if (G.places.some((p) => Math.abs(wd(x, p.x + p.w / 2, 0)) < p.w / 2 + (s.gap ?? 14) && Math.abs(wd(y, p.y + p.h / 2, 1)) < p.h / 2 + (s.gap ?? 14))) continue; if (s.road && Math.abs(x) < s.road) continue; if (G.scat.some((q) => Math.hypot(wd(x, q.x, 0), wd(y, q.y, 1)) < (s.sp || 34))) continue; const nm = [].concat(s.s)[(r() * [].concat(s.s).length) | 0], f = spr(nm); if (!f) break; G.scat.push({ x, y, t: f[0], u: f[1], sc: lerp(s.sc ? s.sc[0] : 0.9, s.sc ? s.sc[1] : 1.15, r()), r: s.r || 0, sway: s.sway || 0, flip: r() < 0.5, glow: s.glow, h: s.h || 0, al: s.al || 1 }); i++; } }
+  if (sc.scatter) { const r = rnd(id.length * 977 + id.charCodeAt(1) * 31), [LX, LY] = G.env.L; for (const s of sc.scatter) for (let i = 0, k = 0; i < s.n && k < s.n * 40; k++) { const x = (r() - 0.5) * LX, y = (r() - 0.5) * LY; if (G.places.some((p) => Math.abs(wd(x, p.x + p.w / 2, 0)) < p.w / 2 + (s.gap ?? 14) && Math.abs(wd(y, p.y + p.h / 2, 1)) < p.h / 2 + (s.gap ?? 14))) continue; if (s.road && Math.abs(x) < s.road) continue; if (G.scat.some((q) => Math.hypot(wd(x, q.x, 0), wd(y, q.y, 1)) < (s.sp || 34))) continue; const nm = [].concat(s.s)[(r() * [].concat(s.s).length) | 0], f = spr(nm); if (!f) break; G.scat.push({ s: nm, x, y, t: f[0], u: f[1], sc: lerp(s.sc ? s.sc[0] : 0.9, s.sc ? s.sc[1] : 1.15, r()), r: s.r || 0, sway: s.sway || 0, flip: r() < 0.5, glow: s.glow, h: s.h || 0, al: s.al || 1 }); i++; } }
   for (const l of sc.lights || []) G.lights.push({ ...l, x: mx + l.x, y: my + l.y });
   const pd = G.places[0] && G.places[0].d, s = at || sc.start || "", sp = Array.isArray(s) ? { x: s[0], y: s[1] } : (pd && pd.spawns[s]) || (pd && Object.values(pd.spawns)[0]) || { x: 0, y: 0 };
   P.x = mx + sp.x; P.y = my + sp.y; P.vx = P.vy = 0; P.dir = sc.face ?? 0; cam.yaw = 0; cam.ty = 0; cam.tp = 0; post.pix = sc.pix || 0; post.sat = v.sat || 1.06; post.zoomb = 0;
@@ -72,7 +72,7 @@ let viewR = null;
 function view(name, o = {}) {
   return new Promise((res) => {
     const v = $("view"), list = [].concat(name); let i = 0; G.lock++; v.hidden = false; void v.offsetWidth; v.classList.add("on");
-    const show = () => { const u = `url(a/v/${list[i]}.webp?v=21)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
+    const show = () => { const u = `url(a/v/${list[i]}.webp?v=30)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
     const end = () => { clearInterval(tm); viewR = null; v.classList.remove("on"); setTimeout(() => { if (!viewR) v.hidden = true; }, 500); G.lock = Math.max(0, G.lock - 1); res(); };
     let tm = 0; show(); if (o.ms) tm = setInterval(() => { if (++i >= list.length) end(); else { show(); if (o.each) o.each(i); } }, o.ms);
     viewR = () => { if (o.hold) return; if (o.ms) return end(); Snd.play("page"); if (++i >= list.length) end(); else show(); }; Snd.play("page");
@@ -124,7 +124,7 @@ const key = {}, joy = { x: 0, y: 0, id: null }, drag = { id: null }; let menuOn 
 const KM = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" };
 const stick = () => { let x = (key.r ? 1 : 0) - (key.l ? 1 : 0) + joy.x, y = (key.d ? 1 : 0) - (key.u ? 1 : 0) + joy.y; const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y]; };
 function dots() { $("dots").innerHTML = [null, ...FX].map((f) => (f ? `<i class="${st.fx.includes(f) ? "have" : ""} ${P.fx === f ? "on" : ""}" ${st.fx.includes(f) ? `style="${icon(f)}"` : ""}></i>` : `<i class="have ${P.fx ? "" : "on"}">・</i>`)).join(""); }
-const icon = (f) => { const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=21) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
+const icon = (f) => { const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=30) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
 function menu(on) { if (on && (trans || G.lock || G.stage)) return; menuOn = on; document.body.classList.toggle("menu", on); if (on) { dots(); camTo({ x: P.x, y: P.y, h: 0.7, d: tall() ? 10 : 7, p: 0.16 }, 0.6).catch(() => {}); P.dir = 0; } else if (cam.cine) camBack(0.6).catch(() => {}); }
 function pick(d) { const o = [null, ...FX.filter((f) => st.fx.includes(f))]; setFx(o[(o.indexOf(P.fx) + d + o.length) % o.length]); dots(); }
 function bind() {
@@ -142,7 +142,7 @@ function bind() {
 }
 
 // ---- カメラ ----
-function camBase() { const t = tall(), c = G.sc.cam || {}; return { x: P.x, y: P.y, h: 0.9 + P.h * 0.5, d: (c.d || 1) * (t ? 24 : 20) * lerp(1, P.sc, 0.5) + (P.boost > 0 ? 2 : 0), p: (c.p || (G.sc.room ? 0.5 : 0.4)) + cam.tp, yaw: cam.ty, fov: c.fov || 0.62 }; }
+function camBase() { const t = tall(), c = G.sc.cam || {}; return { x: P.x, y: P.y, h: 0.9 + P.h * 0.5 + (CE && CS[G.id] && CS[G.id].up || 0), d: (c.d || 1) * (CE && CS[G.id] ? CS[G.id].d : 1) * (t ? 24 : 20) * lerp(1, P.sc, 0.5) + (P.boost > 0 ? 2 : 0), p: ((CE && CS[G.id] && CS[G.id].p) || c.p || (G.sc.room ? 0.5 : 0.4)) + cam.tp, yaw: cam.ty, fov: c.fov || 0.62 }; }
 function camNow() { let c = camBase(); if (cam.cine) { const k = ease(cam.k); c = Object.fromEntries(Object.keys(c).map((q) => [q, lerp(cam.out ? c[q] : cam.from[q], cam.cine[q], k)])); } return c; }
 function camSnap() { Object.assign(cam, camNow()); }
 
@@ -210,11 +210,15 @@ function draw() {
   if (!G.stage || G.stage.ki) kiDraw(); if (near && !G.lock && !trans) { const h = near.t ? (near.mark ?? near.u[3] * U * YS * near.sc + near.h) : near.mark ?? 1.6; quad({ t: "void.s", u: markU(), X: X3(near.x), Y: h + 0.25 + Math.abs(Math.sin(G.t * 4)) * 0.18, Z: Z3(near.y) + 0.15, w: 0.75, h: 0.6, em: 1 }); }
   for (const b of parts) { const k = (1 - b.t / b.life); for (const p of b.p) quad({ t: "#", u: b.u, X: p[0], Y: p[1] - b.s / 2, Z: p[2], w: b.s * (b.glow ? 0.5 + k * 0.5 : 0.4 + k * 0.6), h: b.s * (b.glow ? 0.5 + k * 0.5 : 0.4 + k * 0.6), glow: b.glow, em: b.glow ? 0 : 0.35, al: b.glow ? k : Math.min(1, k * 2), c: b.glow ? b.c : [...b.c, 1], nofog: 1 }); }
   if (G.rise) { G.rise = G.rise.filter((r) => G.t - r.t < 0.95); for (const r of G.rise) { const k = (G.t - r.t) / 0.9; quad({ t: "#", u: [64, 0, 64, 64], X: X3(r.x) + Math.sin(k * 14) * 0.08, Y: r.h * (1 - (1 - k) ** 2), Z: Z3(r.y), w: 0.8, h: 1.8, glow: 1, c: [1, 0.85, 0.6] }); } }
-  fall(sc.fall); if (sc.draw) sc.draw(quad, stand, lights); if (G.stage && G.stage.draw) G.stage.draw(quad, stand, lights);
+  if (CE && CS[G.id]) lights.length = 0; else fall(sc.fall); if (sc.draw && !(CE && CS[G.id])) sc.draw(quad, stand, lights); if (G.stage && G.stage.draw) G.stage.draw(quad, stand, lights);
   const sx = (Math.random() - 0.5) * shakeA, sz = (Math.random() - 0.5) * shakeA, t = [X3(cam.x) + sx, cam.h + sz, Z3(cam.y)], cp = Math.cos(cam.p), ey = [t[0] + Math.sin(cam.yaw) * cp * cam.d, t[1] + Math.sin(cam.p) * cam.d, t[2] + Math.cos(cam.yaw) * cp * cam.d]; ey[1] = Math.max(0.35, ey[1]);
+  if (CE && CS[G.id]) { clayDraw(ey, t); bubbles([t[0], 0, t[2]], 0); return; }
   const L = lights.map((l) => ({ x: X3(l.x), y: l.z, z: Z3(l.y), r: l.r, c: [l.c[0], l.c[1], l.c[2]], d: Math.hypot(l.x - cx, l.y - cy) })).sort((a, b) => a.d - b.d), cen = [t[0], G.stage ? 0 : P.h, t[2]];
   const fl = G.flash || 0; E.render({ env: e, q: G.quads, cam: { e: ey, t, yaw: cam.yaw, fov: cam.fov }, cen, occ: cam.cine ? 0.7 : 0.93, lights: L, time: G.t, places: G.places.map((p) => ({ t: p.m + ".g", x: p.x, y: p.y + p.d.gy, w: p.d.gw, h: p.d.gh, fe: p.fe ?? (sc.room ? 0 : 30), water: p.water })), post: { warp: post.warp + (sc.heat ? 0.004 + 0.003 * Math.sin(G.t * 1.4) : 0), fade: Math.max(post.fade, Math.min(1, fl)), fc: fl > post.fade ? G.fc : post.fc, inv: clamp(post.inv, 0, 1), gray: post.gray, pix: post.pix, sat: post.sat, dof: (cam.cine ? 0.6 : 1) * e.dof * (G.stage ? G.stage.dof ?? 0.4 : 1), zoomb: post.zoomb } });
-  for (const b of [...$("bub").children]) { if (G.t > b.end) { b.remove(); continue; } const n = b.e, top = n === P ? P.h + 1.5 * P.sc : n.t ? n.h + n.u[3] * U * YS * n.sc + 0.2 : n.mark ?? 1.8, q = E.project(X3(P.x + (n === P ? 0 : wd(n.x, P.x, 0))), top, Z3(P.y + (n === P ? 0 : wd(n.y, P.y, 1))), cen, e.curve); if (q) { const w = b.offsetWidth / 2 + 8; b.style.transform = `translate(${clamp(q[0], w, innerWidth - w)}px,${clamp(q[1], 60, innerHeight - 40)}px) translate(-50%,-100%)`; } }
+  bubbles(cen, e.curve);
+}
+function bubbles(cen, curve) {
+  for (const b of [...$("bub").children]) { if (G.t > b.end) { b.remove(); continue; } const n = b.e, top = n === P ? P.h + 1.5 * P.sc : n.t ? n.h + n.u[3] * U * YS * n.sc + 0.2 : n.mark ?? 1.8, q = E.project(X3(P.x + (n === P ? 0 : wd(n.x, P.x, 0))), top, Z3(P.y + (n === P ? 0 : wd(n.y, P.y, 1))), cen, curve); if (q) { const w = b.offsetWidth / 2 + 8; b.style.transform = `translate(${clamp(q[0], w, innerWidth - w)}px,${clamp(q[1], 60, innerHeight - 40)}px) translate(-50%,-100%)`; } }
 }
 let mU = null; const markU = () => mU || (mU = D.sheets.void.p.mark);
 // 降るもの: 雪、葉、花びら、雨、光る塵
@@ -232,8 +236,9 @@ function frame(ms) {
   $("ring").style.strokeDashoffset = 126 * (1 - Math.min(1, held / 0.8));
 }
 (async () => {
-  try { E = new Engine($("c")); } catch (e) { console.error(e.message); $("ng").hidden = false; return; }
-  D = await (await fetch("data.json?v=21")).json(); bind(); await load(DEBUG ? "yume" : "yume"); dots(); $("ld").remove();
+  if (document.readyState === "loading") await new Promise((r) => addEventListener("DOMContentLoaded", r));
+  try { E = new Engine($("c")); } catch (e) { console.error(e.message); $("ng").hidden = false; return; } try { CE = new Clay(E); } catch (e) { console.error(e.message); CE = null; }
+  D = await (await fetch("data.json?v=30")).json(); bind(); await load(DEBUG ? "yume" : "yume"); dots(); $("ld").remove();
   addEventListener('unhandledrejection', (e) => { if (e.reason === 0) e.preventDefault(); }); if (DEBUG) window.N = { G, P, cam, st, post, load, update, draw, setFx, act, menu, key, E, find, D, blocked, viewOn: () => !!viewR, get near() { return near; }, get trans() { return trans; }, get view() { return viewR; }, SC, run(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
   requestAnimationFrame(frame);
 })();
