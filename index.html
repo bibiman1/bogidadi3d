@@ -20,6 +20,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf1;color:#24222c;
 .b:focus-visible{outline:3px solid #f08a3c;outline-offset:3px}
 #bA{right:22px;bottom:34px;width:84px;height:84px;font-size:19px}
 #bM{right:122px;bottom:26px;width:58px;height:58px}
+#bV{right:122px;bottom:98px;width:58px;height:58px;line-height:1.25}
+#bV[hidden],.menu #bV,.movie #bV,.staged #bV{display:none}
 #bQ{right:26px;bottom:140px;width:58px;height:58px}
 #bQ svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .home #bQ,.menu #bQ,.staged #bM{display:none}
@@ -64,14 +66,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9ebf1;color:#24222c;
 <div id="dots" aria-hidden="true"></div>
 <button class="b" id="bA" aria-label="しらべる、力をつかう">A</button>
 <button class="b" id="bM" aria-label="すがたをかえる">すがた</button>
+<button class="b" id="bV" hidden aria-label="視点をもとにもどす">視点<br>もどす</button>
 <button class="b" id="bQ" aria-label="長く押すと部屋へもどる"><svg viewBox="0 0 44 44"><circle id="ring" cx="22" cy="22" r="20" fill="none" stroke="#f6d08a" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126"/></svg>もどる</button>
 <div id="view" hidden><div id="vb"></div><div id="vf"></div></div>
 <div id="ld"><i></i></div>
 <div id="ng" hidden>この端末のブラウザでは、立体の描画(WebGL2)が使えないようです。</div>
-<script src="engine.js?v=20"></script>
-<script src="sound.js?v=20"></script>
-<script src="scenes.js?v=20"></script>
-<script src="stages.js?v=20"></script>
-<script src="main.js?v=20"></script>
+<script src="engine.js?v=21"></script>
+<script src="sound.js?v=21"></script>
+<script src="scenes.js?v=21"></script>
+<script src="stages.js?v=21"></script>
+<script src="main.js?v=21"></script>
 </body>
 </html>

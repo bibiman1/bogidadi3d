@@ -72,14 +72,14 @@ let viewR = null;
 function view(name, o = {}) {
   return new Promise((res) => {
     const v = $("view"), list = [].concat(name); let i = 0; G.lock++; v.hidden = false; void v.offsetWidth; v.classList.add("on");
-    const show = () => { const u = `url(a/v/${list[i]}.webp?v=20)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
+    const show = () => { const u = `url(a/v/${list[i]}.webp?v=21)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
     const end = () => { clearInterval(tm); viewR = null; v.classList.remove("on"); setTimeout(() => { if (!viewR) v.hidden = true; }, 500); G.lock = Math.max(0, G.lock - 1); res(); };
     let tm = 0; show(); if (o.ms) tm = setInterval(() => { if (++i >= list.length) end(); else { show(); if (o.each) o.each(i); } }, o.ms);
     viewR = () => { if (o.hold) return; if (o.ms) return end(); Snd.play("page"); if (++i >= list.length) end(); else show(); }; Snd.play("page");
   });
 }
 const camTo = (o, s = 1.6) => { cam.from = cam.cine && cam.k >= 1 ? { ...cam.cine } : camBase(); cam.cine = { ...cam.from, ...o }; cam.k = 0; cam.kv = 1 / s; cam.out = false; return wait(s); };
-const camBack = (s = 1.2) => { cam.out = true; cam.kv = 1 / s; cam.k = 1; return wait(s); };
+const camBack = (s = 1.2) => { if (cam.out && cam.cine) return wait(s); cam.out = true; cam.kv = 1 / s; cam.k = 1; return wait(s); };
 const lock = (v) => { G.lock = Math.max(0, G.lock + (v ? 1 : -1)); document.body.classList.toggle("movie", G.lock > 0 && !viewR); };
 // 出来事: 途中で場面が変わったら、だまって終わる
 const play = (fn) => (...a) => { if (G.busy === G.gen) return; const g = (G.busy = G.gen); lock(1); Promise.resolve(fn(...a)).catch((e) => { if (e !== 0) console.error(e && e.stack || e); }).finally(() => { if (g === G.gen) { lock(0); if (cam.cine) camBack(); } if (G.busy === g) G.busy = 0; }); };
@@ -124,11 +124,11 @@ const key = {}, joy = { x: 0, y: 0, id: null }, drag = { id: null }; let menuOn 
 const KM = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" };
 const stick = () => { let x = (key.r ? 1 : 0) - (key.l ? 1 : 0) + joy.x, y = (key.d ? 1 : 0) - (key.u ? 1 : 0) + joy.y; const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y]; };
 function dots() { $("dots").innerHTML = [null, ...FX].map((f) => (f ? `<i class="${st.fx.includes(f) ? "have" : ""} ${P.fx === f ? "on" : ""}" ${st.fx.includes(f) ? `style="${icon(f)}"` : ""}></i>` : `<i class="have ${P.fx ? "" : "on"}">・</i>`)).join(""); }
-const icon = (f) => { const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=20) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
+const icon = (f) => { const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=21) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
 function menu(on) { if (on && (trans || G.lock || G.stage)) return; menuOn = on; document.body.classList.toggle("menu", on); if (on) { dots(); camTo({ x: P.x, y: P.y, h: 0.7, d: tall() ? 10 : 7, p: 0.16 }, 0.6).catch(() => {}); P.dir = 0; } else if (cam.cine) camBack(0.6).catch(() => {}); }
 function pick(d) { const o = [null, ...FX.filter((f) => st.fx.includes(f))]; setFx(o[(o.indexOf(P.fx) + d + o.length) % o.length]); dots(); }
 function bind() {
-  addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = KM[e.code]; Snd.start(); if (k) { e.preventDefault(); if (menuOn) { if (!e.repeat) pick(k === "r" || k === "d" ? 1 : -1); return; } key[k] = 1; } else if (["Space", "Enter", "KeyZ"].includes(e.code)) { e.preventDefault(); if (!e.repeat) { key.a = 1; act(); } } else if (["KeyE", "KeyC", "KeyX", "Escape"].includes(e.code) && !e.repeat) menu(!menuOn); else if (e.code === "KeyQ") key.q = 1; });
+  addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = KM[e.code]; Snd.start(); if (k) { e.preventDefault(); if (menuOn) { if (!e.repeat) pick(k === "r" || k === "d" ? 1 : -1); return; } key[k] = 1; } else if (["Space", "Enter", "KeyZ"].includes(e.code)) { e.preventDefault(); if (!e.repeat) { key.a = 1; act(); } } else if (["KeyE", "KeyC", "KeyX", "Escape"].includes(e.code) && !e.repeat) menu(!menuOn); else if (e.code === "KeyV") cam.reset = true; else if (e.code === "KeyQ") key.q = 1; });
   addEventListener("keyup", (e) => { const k = KM[e.code]; if (k) key[k] = 0; if (e.code === "KeyQ") key.q = 0; if (["Space", "Enter", "KeyZ"].includes(e.code)) key.a = 0; });
   addEventListener("blur", () => { for (const k in key) key[k] = 0; });
   const cv = $("c"), jb = $("joy"), jk = $("knob");
@@ -137,7 +137,7 @@ function bind() {
   const up = (e) => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; jb.style.display = "none"; } if (e.pointerId === drag.id) { if (menuOn) { const d = e.clientX - drag.sx; pick(d > 30 ? -1 : 1); } else if (e.type === "pointerup" && drag.m < 6 && e.pointerType === "mouse") act(); drag.id = null; } };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("contextmenu", (e) => e.preventDefault()); $("view").addEventListener("click", () => { Snd.start(); if (viewR) viewR(); });
   const press = (id, on, off) => { const b = $(id); b.addEventListener("pointerdown", (e) => { e.preventDefault(); Snd.start(); on(); }); if (off) for (const k of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(k, off); b.addEventListener("click", (e) => { if (e.detail === 0) { on(); if (off) setTimeout(off, 1000); } }); };
-  press("bA", () => { key.a = 1; act(); }, () => (key.a = 0)); press("bM", () => menu(!menuOn)); press("bQ", () => (key.q = 1), () => (key.q = 0));
+  press("bA", () => { key.a = 1; act(); }, () => (key.a = 0)); press("bM", () => menu(!menuOn)); press("bV", () => { cam.reset = true; Snd.play("pop"); }); press("bQ", () => (key.q = 1), () => (key.q = 0));
   document.addEventListener("visibilitychange", () => Snd.hush(document.visibilityState === "hidden" ? 0 : 0.8)); cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
 }
 
@@ -149,6 +149,9 @@ function camSnap() { Object.assign(cam, camNow()); }
 // ---- 動かす ----
 function update(dt) {
   G.t += dt; for (let i = G_wait.length - 1; i >= 0; i--) { const w = G_wait[i]; if (w[3] !== G.gen) { G_wait.splice(i, 1); w[2](0); } else if (G.t >= w[0]) { G_wait.splice(i, 1); w[1](); } }
+  // 視点を戻す: ボタンは、視点を動かしたときだけ出る
+  if (cam.reset) { const k = Math.exp(-dt * 7); cam.ty *= k; cam.tp *= k; if (drag.id !== null || Math.abs(cam.ty) + Math.abs(cam.tp) < 0.004) { if (drag.id === null) cam.ty = cam.tp = 0; cam.reset = false; } }
+  { const m = !cam.reset && Math.abs(cam.ty) + Math.abs(cam.tp) > 0.05; if (m !== cam.moved) { cam.moved = m; $("bV").hidden = !m; } }
   if (cam.cine) { cam.k = clamp(cam.k + (cam.out ? -1 : 1) * cam.kv * dt, 0, 1); if (cam.out && cam.k <= 0) { cam.cine = null; cam.out = false; } }
   if (G.sc && !G.loading) {
     P.cool -= dt; P.boost -= dt; P.sq = Math.max(0, P.sq - dt * 2.4); P.spin = Math.max(0, P.spin - dt); P.glow = Math.max(0, P.glow - dt * 0.3); freeze = Math.max(0, freeze - dt); call = Math.max(0, call - dt); shakeA = Math.max(0, shakeA - dt * 0.9); post.gray = lerp(post.gray, freeze > 0 ? 0.85 : 0, dt * 6); G.flash = Math.max(0, (G.flash || 0) - dt * 1.3);
@@ -230,7 +233,7 @@ function frame(ms) {
 }
 (async () => {
   try { E = new Engine($("c")); } catch (e) { console.error(e.message); $("ng").hidden = false; return; }
-  D = await (await fetch("data.json?v=20")).json(); bind(); await load(DEBUG ? "yume" : "yume"); dots(); $("ld").remove();
+  D = await (await fetch("data.json?v=21")).json(); bind(); await load(DEBUG ? "yume" : "yume"); dots(); $("ld").remove();
   addEventListener('unhandledrejection', (e) => { if (e.reason === 0) e.preventDefault(); }); if (DEBUG) window.N = { G, P, cam, st, post, load, update, draw, setFx, act, menu, key, E, find, D, blocked, viewOn: () => !!viewR, get near() { return near; }, get trans() { return trans; }, get view() { return viewR; }, SC, run(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
   requestAnimationFrame(frame);
 })();
