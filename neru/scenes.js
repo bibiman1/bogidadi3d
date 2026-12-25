@@ -223,7 +223,7 @@ const SC = {
       const b = on("bomber", { k: 1, x: W(551, 0)[0], y: W(0, 452)[1], h: 0.5, sc: 1.15 }), step = () => st.flags.bom || 0; const sh = ent({ s: "@bomber_shadow", x: b.x, y: b.y, k: 1, h: 0.3, al: 0.45, sc: 1.15, hide: 1 }); G.bomber = b; for (const c of ["crew1", "crew2", "crew3"]) on(c, { come: 1, fn: () => { find(c).vh = 3; say(c, step() < 3 ? "カン　カン" : "……", 1.1); } });
       G.ents.filter((e) => /^porter/.test(e.id || "")).forEach((e, i) => { const x0 = e.x, y0 = e.y; e.upd = () => { const k = (G.t * 0.35 + i * 0.05) % 1; e.hop = Math.abs(Math.sin(G.t * 7 + i)) * 0.14; e.x = x0 - k * 26; e.y = y0 + k * 6; }; });
       if (step() > 2) setF("bom", 0);
-      const mk = (x, y, n, fn) => hot(x, y, fn, { mark: 1.4, reach: 52, when: () => step() === n });
+      const mk = (x, y, n, fn) => hot(x, y, fn, { mark: 1.4, reach: 52, when: () => step() === n && (n > 0 || G.loaded >= 3) });
       mk(531, 540, 0, play(async () => { Snd.play("pop"); setF("bom", 1); burst(P.x, P.y, 1, { n: 10, v: 2, c: [0.9, 0.2, 0.2] }); await say("crew1", "カン", 0.9); const i = spr("@i_ribbon"); G.hold = { s: "@i_ribbon", t: G.t }; await wait(1.4); G.hold = null; }));
       mk(600, 540, 1, play(async () => { Snd.play("knock"); setF("bom", 2); shake(0.15); await say("crew2", "カン　カン", 1); Snd.play("engine"); await wait(0.6); }));
       const fly = play(async () => {
