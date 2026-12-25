@@ -72,7 +72,7 @@ let viewR = null;
 function view(name, o = {}) {
   return new Promise((res) => {
     const v = $("view"), list = [].concat(name); let i = 0; G.lock++; v.hidden = false; void v.offsetWidth; v.classList.add("on");
-    const show = () => { const u = `url(a/v/${list[i]}.webp?v=30)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
+    const show = () => { const u = `url(a/v/${list[i]}.webp?v=31)`; $("vb").style.backgroundImage = u; const f = $("vf"); f.style.backgroundImage = u; f.classList.remove("z"); void f.offsetWidth; if (!o.ms) f.classList.add("z"); f.classList.toggle("tallp", !!o.tall); if (o.snd) Snd.play(o.snd); };
     const end = () => { clearInterval(tm); viewR = null; v.classList.remove("on"); setTimeout(() => { if (!viewR) v.hidden = true; }, 500); G.lock = Math.max(0, G.lock - 1); res(); };
     let tm = 0; show(); if (o.ms) tm = setInterval(() => { if (++i >= list.length) end(); else { show(); if (o.each) o.each(i); } }, o.ms);
     viewR = () => { if (o.hold) return; if (o.ms) return end(); Snd.play("page"); if (++i >= list.length) end(); else show(); }; Snd.play("page");
@@ -110,7 +110,7 @@ function power() {
   else if (f === "ic_kaitou") { Snd.play("pyu"); if (G.id !== "yume") { P.sink = 1; trans = { t: 0, id: "yume", k: "wake", d: 1.1 }; } }
   else if (f === "ic_ehagaki") hanabi(P.x + (Math.random() - 0.5) * 340, P.y - 160 - Math.random() * 160);
 }
-function hanabi(x, y, big = 1) { Snd.play("pyu"); const c = [[1, 0.45, 0.3], [0.4, 0.75, 1], [1, 0.82, 0.35], [0.8, 0.5, 1], [0.5, 1, 0.65], [1, 0.6, 0.8]][(Math.random() * 6) | 0], h = 8 * big ** 0.6 + Math.random() * 6 * big ** 0.6, g = G.gen; G.rise = G.rise || []; G.rise.push({ x, y, h, t: G.t }); setTimeout(() => { if (g !== G.gen) return; burst(x, y, h, { n: 150, v: 6.5 * big, c, glow: 1, s: 0.6 * big, u: [64, 0, 64, 64], g: 1.4, life: 2.6, drag: 1.1 }); burst(x, y, h, { n: 40, v: 2.8 * big, c: [1, 1, 0.9], glow: 1, s: 0.6, u: [64, 0, 64, 64], g: 1.2, life: 2, drag: 1 }); G.lights.push({ x, y, z: h, r: 34, c: c.map((v) => v * 1.6), end: G.t + 1.4 }); Snd.play("fw"); }, 900); }
+function hanabi(x, y, big = 1) { Snd.play("pyu"); const c = [[1, 0.45, 0.3], [0.4, 0.75, 1], [1, 0.82, 0.35], [0.8, 0.5, 1], [0.5, 1, 0.65], [1, 0.6, 0.8]][(Math.random() * 6) | 0], h = 8 * big ** 0.6 + Math.random() * 6 * big ** 0.6, g = G.gen; G.rise = G.rise || []; G.rise.push({ x, y, h, t: G.t }); wait(0.9).then(() => { if (g !== G.gen) return; burst(x, y, h, { n: 150, v: 6.5 * big, c, glow: 1, s: 0.6 * big, u: [64, 0, 64, 64], g: 1.4, life: 2.6, drag: 1.1 }); burst(x, y, h, { n: 40, v: 2.8 * big, c: [1, 1, 0.9], glow: 1, s: 0.6, u: [64, 0, 64, 64], g: 1.2, life: 2, drag: 1 }); G.lights.push({ x, y, z: h, r: 34, c: c.map((v) => v * 1.6), end: G.t + 1.4 }); Snd.play("fw"); }).catch(() => {}); }
 
 function act() {
   if (viewR) return viewR(); if (menuOn) return menu(false); if (trans || G.loading) return;
@@ -124,7 +124,7 @@ const key = {}, joy = { x: 0, y: 0, id: null }, drag = { id: null }; let menuOn 
 const KM = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" };
 const stick = () => { let x = (key.r ? 1 : 0) - (key.l ? 1 : 0) + joy.x, y = (key.d ? 1 : 0) - (key.u ? 1 : 0) + joy.y; const l = Math.hypot(x, y); return l > 1 ? [x / l, y / l] : [x, y]; };
 function dots() { $("dots").innerHTML = [null, ...FX].map((f) => (f ? `<i class="${st.fx.includes(f) ? "have" : ""} ${P.fx === f ? "on" : ""}" ${st.fx.includes(f) ? `style="${icon(f)}"` : ""}></i>` : `<i class="have ${P.fx ? "" : "on"}">・</i>`)).join(""); }
-const icon = (f) => { const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=30) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
+const icon = (f) => { const p = D.sheets.void.p["@" + f], S = D.sheets.void, k = 1.25; return `background:url(a/void.s.webp?v=31) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; };
 function menu(on) { if (on && (trans || G.lock || G.stage)) return; menuOn = on; document.body.classList.toggle("menu", on); if (on) { dots(); camTo({ x: P.x, y: P.y, h: 0.7, d: tall() ? 10 : 7, p: 0.16 }, 0.6).catch(() => {}); P.dir = 0; } else if (cam.cine) camBack(0.6).catch(() => {}); }
 function pick(d) { const o = [null, ...FX.filter((f) => st.fx.includes(f))]; setFx(o[(o.indexOf(P.fx) + d + o.length) % o.length]); dots(); }
 function bind() {
@@ -210,7 +210,7 @@ function draw() {
   if (!G.stage || G.stage.ki) kiDraw(); if (near && !G.lock && !trans) { const h = near.t ? (near.mark ?? near.u[3] * U * YS * near.sc + near.h) : near.mark ?? 1.6; quad({ t: "void.s", u: markU(), X: X3(near.x), Y: h + 0.25 + Math.abs(Math.sin(G.t * 4)) * 0.18, Z: Z3(near.y) + 0.15, w: 0.75, h: 0.6, em: 1 }); }
   for (const b of parts) { const k = (1 - b.t / b.life); for (const p of b.p) quad({ t: "#", u: b.u, X: p[0], Y: p[1] - b.s / 2, Z: p[2], w: b.s * (b.glow ? 0.5 + k * 0.5 : 0.4 + k * 0.6), h: b.s * (b.glow ? 0.5 + k * 0.5 : 0.4 + k * 0.6), glow: b.glow, em: b.glow ? 0 : 0.35, al: b.glow ? k : Math.min(1, k * 2), c: b.glow ? b.c : [...b.c, 1], nofog: 1 }); }
   if (G.rise) { G.rise = G.rise.filter((r) => G.t - r.t < 0.95); for (const r of G.rise) { const k = (G.t - r.t) / 0.9; quad({ t: "#", u: [64, 0, 64, 64], X: X3(r.x) + Math.sin(k * 14) * 0.08, Y: r.h * (1 - (1 - k) ** 2), Z: Z3(r.y), w: 0.8, h: 1.8, glow: 1, c: [1, 0.85, 0.6] }); } }
-  if (CE && CS[G.id]) lights.length = 0; else fall(sc.fall); if (sc.draw && !(CE && CS[G.id])) sc.draw(quad, stand, lights); if (G.stage && G.stage.draw) G.stage.draw(quad, stand, lights);
+  if (CE && CS[G.id]) lights.length = 0; else fall(sc.fall); if (sc.draw && !(CE && CS[G.id])) sc.draw(quad, stand, lights); if (G.stage && G.stage.draw && !(CE && CS[G.id])) G.stage.draw(quad, stand, lights);
   const sx = (Math.random() - 0.5) * shakeA, sz = (Math.random() - 0.5) * shakeA, t = [X3(cam.x) + sx, cam.h + sz, Z3(cam.y)], cp = Math.cos(cam.p), ey = [t[0] + Math.sin(cam.yaw) * cp * cam.d, t[1] + Math.sin(cam.p) * cam.d, t[2] + Math.cos(cam.yaw) * cp * cam.d]; ey[1] = Math.max(0.35, ey[1]);
   if (CE && CS[G.id]) { clayDraw(ey, t); bubbles([t[0], 0, t[2]], 0); return; }
   const L = lights.map((l) => ({ x: X3(l.x), y: l.z, z: Z3(l.y), r: l.r, c: [l.c[0], l.c[1], l.c[2]], d: Math.hypot(l.x - cx, l.y - cy) })).sort((a, b) => a.d - b.d), cen = [t[0], G.stage ? 0 : P.h, t[2]];
@@ -238,7 +238,7 @@ function frame(ms) {
 (async () => {
   if (document.readyState === "loading") await new Promise((r) => addEventListener("DOMContentLoaded", r));
   try { E = new Engine($("c")); } catch (e) { console.error(e.message); $("ng").hidden = false; return; } try { CE = new Clay(E); } catch (e) { console.error(e.message); CE = null; }
-  D = await (await fetch("data.json?v=30")).json(); bind(); await load(DEBUG ? "yume" : "yume"); dots(); $("ld").remove();
+  D = await (await fetch("data.json?v=31")).json(); bind(); await load(DEBUG ? "yume" : "yume"); dots(); $("ld").remove();
   addEventListener('unhandledrejection', (e) => { if (e.reason === 0) e.preventDefault(); }); if (DEBUG) window.N = { G, P, cam, st, post, load, update, draw, setFx, act, menu, key, E, find, D, blocked, viewOn: () => !!viewR, get near() { return near; }, get trans() { return trans; }, get view() { return viewR; }, SC, run(s) { for (let i = 0; i < s * 30; i++) update(1 / 30); } };
   requestAnimationFrame(frame);
 })();

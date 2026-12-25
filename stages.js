@@ -11,7 +11,7 @@ SC.kasumi_flight = { sheet: "kasumi", need: ["v/hills"], start: [0, 0], music: M
   enter() {
     const s = { x: 0, y: 0, h: 2.4, vh: 0, vy: 0, t: 0, end: 0 }, birds = Array.from({ length: 9 }, (_, i) => ({ dx: -130 - ((i + 1) >> 1) * 46, dy: (i % 2 ? 1 : -1) * ((i + 1) >> 1) * 40, p: i }));
     P.hide = true;
-    G.stage = { dof: 0.3, cam() { const k = s.t, a = k < 7 ? lerp(-0.25, 0.25, ease(k / 7)) : k < 15 ? lerp(0.25, 1.25, ease((k - 7) / 8)) : lerp(1.25, -0.5, ease((k - 15) / 9)); return { x: s.x + 30, y: s.y * 0.7, h: 2.6 + s.h * 0.5, d: (tall() ? 34 : 23) - 4 * Math.sin(k * 0.24), p: lerp(0.10, 0.2, 0.5 + 0.5 * Math.sin(k * 0.3)), yaw: a, fov: 0.66 }; },
+    G.stage = { s, birds, dof: 0.3, cam() { const k = s.t, a = k < 7 ? lerp(-0.25, 0.25, ease(k / 7)) : k < 15 ? lerp(0.25, 1.25, ease((k - 7) / 8)) : lerp(1.25, -0.5, ease((k - 15) / 9)); return { x: s.x + 30, y: s.y * 0.7, h: 2.6 + s.h * 0.5, d: (tall() ? 34 : 23) - 4 * Math.sin(k * 0.24), p: lerp(0.10, 0.2, 0.5 + 0.5 * Math.sin(k * 0.3)), yaw: a, fov: 0.66 }; },
       act() { s.vh = 3.4; Snd.play("jump"); },
       upd(dt) {
         s.t += dt; const [ix, iy] = stick(); s.x += (300 + ix * 90) * dt; s.vy = lerp(s.vy, iy * 150, dt * 2.4); s.y = clamp(s.y + s.vy * dt, -260, 260); s.vh -= (s.h - 2.2) * 2.4 * dt; s.vh *= 1 - dt * 0.8; s.h = Math.max(0.7, s.h + s.vh * dt); P.x = s.x; P.y = s.y;
@@ -33,7 +33,7 @@ SC.suzuki_rise = { sheet: "suzuki", need: ["v/rise_sky"], start: [0, 0], music: 
   env: { L: [0, 0], base: "b_void", noGround: 1, top: 0x0a0c22, hor: 0xf0a878, bot: 0x0a0c22, sun: [0.4, 0.5], sunC: 0xffffff, sunK: 0.3, amb: 0.85, shK: 0, fog: [900, 999], curve: 0, bloom: 0.6, thr: 0.78, grade: [0.62, 0.61, 0.64] },
   enter() {
     const s = { t: 0, end: 0 }, D_ = 21, cl = Array.from({ length: 11 }, (_, i) => ({ x: (Math.random() - 0.5) * 40, y: 12 + i * 7 + Math.random() * 4, z: i % 3 ? -14 - Math.random() * 14 : 5 })); P.hide = true;
-    G.stage = { dof: 0.25, cam: () => ({ x: 0, y: 0, h: 0.6 + Math.sin(G.t * 0.7) * 0.15, d: tall() ? 33 : 21, p: lerp(-0.02, 0.06, s.t / D_), yaw: Math.sin(G.t * 0.21) * 0.1, fov: 0.62 }),
+    G.stage = { s, dof: 0.25, cam: () => ({ x: 0, y: 0, h: 0.6 + Math.sin(G.t * 0.7) * 0.15, d: tall() ? 33 : 21, p: lerp(-0.02, 0.06, s.t / D_), yaw: Math.sin(G.t * 0.21) * 0.1, fov: 0.62 }),
       upd(dt) { s.t += dt; if (s.t > D_ && !s.end) { s.end = 1; play(async () => { await view("v_rise3"); await go("orbit", null, { k: "black", d: 1 }); })(); } },
       draw(Q, S, L) {
         const k = clamp(s.t / D_, 0, 1), e = k * k * (3 - 2 * k), y = lerp(1790, 0, e); Q({ t: "v/rise_sky", u: [0, y, 480, 600], X: 0, Y: -46, Z: -34, w: 74, h: 92, k: 2, em: 1, nofog: 1 });
@@ -66,7 +66,7 @@ SC.noroi_race = { sheet: "noroi", start: [0, 0], music: M("pluck", 168, 40, [0, 
   env: { L: [0, 0], base: "b_sand", road: 170, top: 0x4a9ad6, hor: 0xffe8c4, bot: 0xd8a878, sun: [-0.6, 0.7], sunC: 0xffefcc, sunK: 0.46, amb: 0.7, sky: [0, 0.12, 0.7, 0], fog: [70, 190], curve: 0.0004, bloom: 0.16, thr: 0.95, sat: 1.15, shR: 30, grade: [0.65, 0.62, 0.58] },
   enter() {
     const s = { t: -4.6, y: 0, v: 0, x: 60, ry: 0, rv: 0, end: 0, go: 0, sm: 0, foul: 0 }, LEN = 11000; P.hide = true; Snd.play("rev");
-    G.stage = { dof: 0.2, cam: () => ({ x: s.x * 0.6 - 10, y: s.y - 10, h: 2.6, d: (tall() ? 24 : 17) + s.v * 0.0022, p: 0.16 - s.v * 0.00003, yaw: 0, fov: 0.66 + s.v * 0.00018 }),
+    G.stage = { s, dof: 0.2, cam: () => ({ x: s.x * 0.6 - 10, y: s.y - 10, h: 2.6, d: (tall() ? 24 : 17) + s.v * 0.0022, p: 0.16 - s.v * 0.00003, yaw: 0, fov: 0.66 + s.v * 0.00018 }),
       act() { if (s.t < 0 && s.t > -2.9) { s.foul = 1; Snd.play("bu"); } else if (s.t >= 0 && !s.go) { s.go = s.t; Snd.play("rev"); say(P, s.t < 0.35 ? "！！" : "！", 0.5); } },
       upd(dt) {
         const o = s.t; s.t += dt; for (const k of [-3, -2, -1]) if (o < k && s.t >= k) Snd.play("pop"); if (o < 0 && s.t >= 0) { Snd.play("chime"); if (s.foul) { s.foul = 0; } }
@@ -91,7 +91,7 @@ SC.nagato_swan = { sheet: "nagato", need: ["v/ng_e_ship", "v/fujired"], start: [
   env: { ...SEA, top: 0x5a62b4, hor: 0xffb890, bot: 0xa06a90, sun: [0.12, 0.13], sunC: 0xffa878, sunK: 0.62, amb: 0.8, ambC: 0xfff0ea, sky: [0, 0.08, 1, 0.01], fog: [60, 170], wc: [0.36, 0.36, 0.6], bloom: 0.5, thr: 0.82, rays: 0.08, grade: [0.67, 0.6, 0.62] },
   enter() {
     const s = { x: 0, y: 0, v: 0, t: 0, a: 0, end: 0 }, GOAL = -2300; P.hide = true;
-    G.stage = { dof: 0.3, cam: () => ({ x: s.x, y: s.y - 60, h: 2.6, d: tall() ? 27 : 20, p: 0.15, yaw: s.a * 0.35, fov: 0.7 }), act() { s.v += 60; Snd.play("splash"); },
+    G.stage = { s, dof: 0.3, cam: () => ({ x: s.x, y: s.y - 60, h: 2.6, d: tall() ? 27 : 20, p: 0.15, yaw: s.a * 0.35, fov: 0.7 }), act() { s.v += 60; Snd.play("splash"); },
       upd(dt) { s.t += dt; const [ix, iy] = stick(); s.v = lerp(s.v, 130 - iy * 90, dt * 0.8); s.a = lerp(s.a, -ix * 0.7, dt * 2); s.x = clamp(s.x - Math.sin(s.a) * s.v * dt, -500, 500); s.y -= Math.cos(s.a) * s.v * dt; P.x = s.x; P.y = s.y; if (Math.random() < dt * 26) burst(s.x + (Math.random() - 0.5) * 34, s.y + 22, 0.05, { n: 2, v: 0.9, c: [1, 0.96, 0.96], g: 4, up: 1, life: 0.7, s: 0.18 }); if (s.y < GOAL + 330 && !s.end) { s.end = 1; play(async () => { await camTo({ x: 0, y: GOAL, h: 9, d: 30, p: 0.02 }, 0.1); await say(P, "……", 1.2); await go("nagato_kansen", "ladder", { k: "black", d: 1 }); })(); } },
       draw(Q, S, L) {
         const [t, u] = spr("@ng_swan"), bob = Math.sin(G.t * 1.8) * 0.06, f = Math.abs(s.a) > 0.1 ? s.a > 0 : false; for (let i = 0; i < 4; i++) Q({ t, u, X: X3(s.x), Y: -0.15 + bob, Z: Z3(s.y) - i * 0.12, w: 56 * U * 1.7, h: 48 * U * 1.7 * YS, flip: f, c: i ? [0, 0, 0, 0.35] : undefined });
@@ -106,11 +106,11 @@ SC.nagato_seiha = { sheet: "nagato", need: ["v/ng_e_ship", "v/fujired"], start: 
   env: { ...SEA, top: 0x4a4a98, hor: 0xffa080, bot: 0x8a5a80, sun: [0.55, 0.11], sunC: 0xffa070, sunK: 0.6, amb: 0.78, ambC: 0xfff0ea, sky: [0.15, 0.08, 1, 0.01], fog: [80, 230], wc: [0.34, 0.32, 0.55], bloom: 0.55, thr: 0.8, grade: [0.68, 0.6, 0.62] },
   enter() {
     const s = { t: 0, fr: 0, n: 0, far: 0 }; P.hide = true; const c = { x: 0, y: 0, h: 11, d: 78, p: 0.05, yaw: -0.2, fov: 0.62 };
-    G.stage = { dof: 0.15, cam: () => ({ ...c, d: c.d * (tall() ? 1.25 : 1), x: c.x + Math.sin(G.t * 0.2) * 10 }), upd(dt) { s.t += dt; },
+    G.stage = { s, dof: 0.15, cam: () => ({ ...c, d: c.d * (tall() ? 1.25 : 1), x: c.x + Math.sin(G.t * 0.2) * 10 }), upd(dt) { s.t += dt; },
       draw(Q, S, L) { const f = clamp(s.fr | 0, 0, 75); Q({ t: "v/ng_e_ship", u: [(f % 8) * 240, (f / 8 | 0) * 288, 240, 288], X: 0, Y: -2.2, Z: 0, w: 36, h: 43 }); ridge(Q, "fujired", 62, -5, -190, 190, { em: 0.85 }); if (s.far > 0) { s.far -= 0.016; for (let i = 0; i < 3; i++) Q({ ...T0(0, clamp(s.far, 0, 1)), X: -70 + i * 50 + Math.sin(i * 9) * 14, Y: -14, Z: -200, w: 90, h: 60, c: [1, 0.55, 0.25], nofog: 1 }); L.push({ x: 0, y: -300, z: 10, r: 60, c: [s.far, s.far * 0.5, s.far * 0.2] }); } } };
     play(async () => {
       await wait(1.2); Snd.play("whir"); const t0 = G.t; while (G.t - t0 < 7) { const k = (G.t - t0) / 7; s.fr = ease(k) * 58; c.yaw = lerp(-0.2, 0.12, k); c.d = lerp(78, 56, k); if (Math.random() < 0.02) Snd.play("whir"); await wait(0.01); } Snd.play("bell"); await wait(2);
-      const salvo = async () => { flash([1, 0.93, 0.8], 1); shake(1.8); Snd.play("salvo"); for (let i = 0; i < 6; i++) { const x = (i % 2 ? 1 : -1) * (90 + i * 40), h = 17 + i * 1.3; burst(x, 6, h, { n: 26, v: 13, c: [1, 0.6, 0.2], glow: 1, s: 3.4, u: [64, 0, 64, 64], g: 0, life: 0.9, drag: 2.4 }); burst(x, 6, h, { n: 16, v: 7, c: [0.5, 0.42, 0.4], s: 4.4, u: [128, 0, 64, 64], g: -0.8, life: 4.4, drag: 1.4 }); } G.lights.push({ x: 0, y: 90, z: 18, r: 80, c: [2.4, 1.4, 0.6], end: G.t + 0.6 }); await wait(3.4); for (let i = 0; i < 4; i++) { s.far = 1; Snd.play("far"); shake(0.35); await wait(0.75); } };
+      const salvo = async () => { flash([1, 0.93, 0.8], 1); shake(1.8); Snd.play("salvo"); for (let i = 0; i < 6; i++) { const x = (i % 2 ? 1 : -1) * (90 + i * 40), h = 8 + i * 2.2; burst(x, 60, h, { n: 26, v: 13, c: [1, 0.6, 0.2], glow: 1, s: 3.4, u: [64, 0, 64, 64], g: 0, life: 0.9, drag: 2.4 }); burst(x, 6, h, { n: 16, v: 7, c: [0.5, 0.42, 0.4], s: 4.4, u: [128, 0, 64, 64], g: -0.8, life: 4.4, drag: 1.4 }); } G.lights.push({ x: 0, y: 90, z: 18, r: 80, c: [2.4, 1.4, 0.6], end: G.t + 0.6 }); await wait(3.4); for (let i = 0; i < 4; i++) { s.far = 1; Snd.play("far"); shake(0.35); await wait(0.75); } };
       await salvo(); const t1 = G.t; while (G.t - t1 < 2) { s.fr = 58 + ease((G.t - t1) / 2) * 17; await wait(0.01); } await salvo(); await wait(1.4); await view("ng_far"); setF("fired"); await go("nagato_kansen", "door", { k: "black", d: 1.2 });
     })();
   } };
@@ -120,7 +120,7 @@ SC.nagato_hanabi = { sheet: "nagato", need: ["v/fujired", "v/bg_ryokan_view"], s
   env: { ...SEA, top: 0x070a24, hor: 0x2a2850, bot: 0x080a1c, sun: [0.3, 0.5], sunC: 0x8090d0, sunK: 0.3, amb: 0.7, sky: [1.2, 0.1, 0.3, 0], fog: [70, 180], wc: [0.05, 0.07, 0.2], bloom: 1, thr: 0.6, grade: [0.6, 0.6, 0.68] },
   enter() {
     const s = { t: 0, n: 0, nx: 1.5, end: 0 }; P.hide = true; P.x = P.y = 0; const shoot = () => { s.n++; hanabi((Math.random() - 0.5) * 760, -560 - Math.random() * 300, 2.6); };
-    G.stage = { dof: 0.12, cam: () => ({ x: 0, y: 0, h: 7.4, d: tall() ? 30 : 24, p: -0.02 + Math.sin(G.t * 0.15) * 0.015, yaw: Math.sin(G.t * 0.1) * 0.06, fov: 0.7 }), act: () => s.n < 60 && shoot(),
+    G.stage = { s, dof: 0.12, cam: () => ({ x: 0, y: 0, h: 7.4, d: tall() ? 30 : 24, p: -0.02 + Math.sin(G.t * 0.15) * 0.015, yaw: Math.sin(G.t * 0.1) * 0.06, fov: 0.7 }), act: () => s.n < 60 && shoot(),
       upd(dt) { s.t += dt; if (s.t > s.nx) { s.nx = s.t + (s.t > 20 ? 0.32 : 1.5); shoot(); } if (s.t > 27 && !s.end) { s.end = 1; play(async () => { await wait(2.4); await go("nagato", "ryokan", { k: "black", d: 1.4 }); })(); } },
       draw(Q) { ridge(Q, "fujired", 34, -4, -150, 150, { em: 0.2, c: [0.1, 0.1, 0.25, 0.65] }); const z = tall() ? 12 : 10; for (let i = -1; i < 2; i++) Q({ t: "v/bg_ryokan_view", u: [0, 226, 480, 62], X: i * 25.6, Y: 2.2, Z: z, w: 25.6, h: 3.4, k: 2 }); const [t, u] = cellOf("@ki_walk", 8, 82, 48, 30); Q({ t, u, X: -1.2, Y: 5.2, Z: z + 0.1, w: 2, h: 1.45 }); const [pt, pu] = spr("@tetsubin"); Q({ t: pt, u: pu, X: 1.6, Y: 5.2, Z: z + 0.1, w: 1.5, h: 1.6 }); } };
   } };
@@ -141,7 +141,7 @@ SC.owari = { sheet: "lake", need: ["v/fuji"], cam: { p: 0.24 }, places: [{ m: "l
 
 // ---- ピザを、三つに切る ----
 function mini(html, cls) { const m = document.createElement("div"); m.id = "mini"; m.className = cls; m.innerHTML = html; document.body.append(m); return m; }
-const pic = (n, k) => { for (const f of Object.keys(D.sheets)) { const p = D.sheets[f].p[n]; if (p) { const S = D.sheets[f]; return `width:${p[2] * k}px;height:${p[3] * k}px;background:url(a/${f}.s.webp?v=30) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; } } return ""; };
+const pic = (n, k) => { for (const f of Object.keys(D.sheets)) { const p = D.sheets[f].p[n]; if (p) { const S = D.sheets[f]; return `width:${p[2] * k}px;height:${p[3] * k}px;background:url(a/${f}.s.webp?v=31) -${p[0] * k}px -${p[1] * k}px/${S.w * k}px ${S.h * k}px;image-rendering:pixelated`; } } return ""; };
 async function pizzaShow(ven) {
   const k = ent({ s: "@kikori", id: "kiko", x: ven.x - 150, y: ven.y + 16 }); Snd.play("pi"); await say(k, "ピザ", 0.9); await shot(ven, { d: tall() ? 19 : 14, p: 0.24 }, 1); await mv(k, ven.x - 34, ven.y + 10, 1.1, 5); k.vh = 5; await wait(0.7); Snd.play("steam"); const z = ent({ s: "@k_pizza_top", x: ven.x - 60, y: ven.y + 22, k: 1, h: 0.06, sc: 0.5, em: 0.2 }); burst(z.x, z.y, 0.4, { n: 20, v: 2, c: [1, 1, 1], s: 0.6, u: [128, 0, 64, 64], g: -2, life: 1.4 }); await say("ki", "！", 0.8);
   const m = mini(`<div class="pz"><i style="${pic("@k_pizza_top", 2.2)}"></i><b class="ln"></b></div>`, "pizza"), box = m.querySelector(".pz"), ln = m.querySelector(".ln"); let a = 0, n = 0; const t0 = G.t; G.stage = { ki: true, act() { if (n >= 3) return; n++; Snd.play("knock"); const c = document.createElement("b"); c.className = "ln cut"; c.style.transform = `rotate(${a}deg)`; box.append(c); }, upd(dt) { a += dt * (110 + n * 40); ln.style.transform = `rotate(${a}deg)`; }, cam: () => camNow() }; m.onclick = () => G.stage && G.stage.act();
