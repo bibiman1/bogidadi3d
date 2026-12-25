@@ -117,7 +117,7 @@ const SC = {
   kasumi_cockpit: { room: 1, sheet: "kasumi", places: [{ m: "kasumi.cockpit" }], start: "door", face: 1, step: "hard", music: M("pad", 36, 48, [0, _, _, 7, _, _, 10, _], 0.5), cam: { d: 0.72, p: 0.36 },
     env: { base: "b_void", top: 0x0c0e12, hor: 0x0e1014, bot: 0x08090c, sun: [0, 0.7], sunC: 0xffb0a0, sunK: 0.3, amb: 0.78, fog: [24, 34], bloom: 0.8, thr: 0.7, grade: [0.64, 0.61, 0.62] }, lights: [{ x: 160, y: 92, z: 1.6, r: 8, c: [0.5, 0.36, 0.34] }],
     enter() { const f = (t, s) => { const e = { x: W(90, 0)[0], y: W(0, 150)[1], mark: 2.6 }; return say(e, t, s); };
-      hot(100, 184, play(async () => { P.dir = 1; await camTo({ x: W(120, 0)[0], y: W(0, 150)[1], h: 1.6, d: tall() ? 12 : 9, p: 0.2 }, 1.4); await f("Здравствуй, маленький друг!", 2.6); await f("Хочешь совершить прогулку?", 2.8); await say("ki", "！", 0.8); P.vh = 5; P.air = true; Snd.play("engine"); shake(0.25); await wait(1.4); await go("kasumi_flight", null, { k: "black", d: 1 }); }), { mark: 2.2, reach: 60 }); hot(160, 206, () => G.go("kasumi", "slip", { k: "black", d: 0.5, snd: "page" }), { mark: 0.5, reach: 24 }); } },
+      hot(100, 184, play(async () => { P.dir = 1; await camTo({ x: W(120, 0)[0], y: W(0, 150)[1], h: 1.6, d: tall() ? 12 : 9, p: 0.2 }, 1.4); await shotOn("v_miira"); await wait(0.9); G.shot.talk = G.t + 2.1; await f("Здравствуй, маленький друг!", 2.6); G.shot.talk = G.t + 2.3; await f("Хочешь совершить прогулку?", 2.8); shotOff(); await say("ki", "！", 0.8); P.vh = 5; P.air = true; Snd.play("engine"); shake(0.25); await wait(1.4); await go("kasumi_flight", null, { k: "black", d: 1 }); }), { mark: 2.2, reach: 60 }); hot(160, 206, () => G.go("kasumi", "slip", { k: "black", d: 0.5, snd: "page" }), { mark: 0.5, reach: 24 }); } },
 
   // ---- 4 南極のバナナ農園 ----
   banana: { sheet: "banana", places: [{ m: "banana.steps", open: 18, y: -760, water: 0 }, { m: "banana.farm", y: -110, x: -330, open: 18 }], start: null, step: "snow", fall: "snow", face: 1, music: M("pluck", 96, 60, [0, 4, 7, 4, _, 9, 7, _, 5, 9, 12, _, 7, _, 4, _], 0.12),
@@ -265,6 +265,7 @@ const SC = {
     enter() {
       const sw = ent({ s: "@ng_swan", id: "swan", x: W(1418, 0)[0], y: W(0, 548)[1], sc: 1.25, bob: 0.06, reach: 96, fn: play(async (e) => { Snd.play("splash"); P.hide = 1; await camTo({ x: e.x, y: e.y, h: 1, d: tall() ? 20 : 15, p: 0.24 }, 1); await go("nagato_swan", null, { k: "black", d: 0.8 }); }) }); find("swan").mark = 2.8;
       hot(1185, 366, play(async () => { Snd.play("knock"); await go("nagato_hanabi", null, { k: "black", d: 0.9 }); }), { mark: 2.6 }); hot(656, 366, play(async () => { Snd.play("bell"); await say({ x: W(656, 0)[0], y: W(0, 350)[1], mark: 3 }, "いらっしゃい", 1.4); }), { mark: 2.6 }); hot(855, 366, play(async () => { Snd.play("pinpon"); await go("keiji"); }), { mark: 2.6 });
+      hot(1536, 398, () => G.go("nagato_trip", null, { k: "black", d: 0.7, snd: "page" }), { mark: 1.6, reach: 40 });
       for (const x of [700, 860, 1185]) G.lights.push({ x: W(x, 0)[0], y: W(0, 372)[1], z: 1.8, r: 8, c: [0.8, 0.5, 0.25] });
     } },
   nagato_kansen: { room: 1, sheet: "nagato", places: [{ m: "nagato.kansen", water: [0, 0, 1024, 90], fe: 0 }], start: "ladder", face: 0, step: "wood", music: M("organ", 66, 48, [0, _, 7, _, 5, _, 4, _, 0, _, 9, _, 7, _, _, _], 0.3),
