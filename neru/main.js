@@ -190,6 +190,15 @@ function bind() {
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("contextmenu", (e) => e.preventDefault()); $("view").addEventListener("click", () => { Snd.start(); if (viewR) viewR(); });
   const press = (id, on, off) => { const b = $(id); b.addEventListener("pointerdown", (e) => { e.preventDefault(); Snd.start(); on(); }); if (off) for (const k of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(k, off); b.addEventListener("click", (e) => { if (e.detail === 0) { on(); if (off) setTimeout(off, 1000); } }); };
   press("bA", aDown, aUp); $("bA").addEventListener("contextmenu", (e) => e.preventDefault()); press("bM", () => menu(!menuOn)); press("bP", () => photo(1)); press("bL", () => album(1)); press("phS", () => shoot()); press("phX", () => photo(0)); press("phA", () => album(1)); press("alX", () => album(0)); press("bV", () => { cam.reset = true; Snd.play("pop"); }); press("bQ", () => (key.q = 1), () => (key.q = 0));
+  // 画面ごとの拡大を止める。iPhone は viewport の指定を聞かないので、指の動きのほうで止め、もう拡大していたら元へ戻す
+  { const vv = window.visualViewport, np = { passive: false }, big = () => vv && vv.scale > 1.03, stop = (e) => { if (!big() && e.cancelable) e.preventDefault(); }, mt = document.querySelector("meta[name=viewport]"), mc = mt.content; let lt = 0, zm = null;
+    for (const k of ["gesturestart", "gesturechange"]) document.addEventListener(k, stop, np);
+    document.addEventListener("touchstart", (e) => { if (e.touches.length > 1) stop(e); }, np);
+    document.addEventListener("touchmove", (e) => { if (e.touches.length > 1 || !e.target.closest("#alb")) stop(e); }, np);
+    document.addEventListener("touchend", (e) => { const t = e.timeStamp; if (t - lt < 350 && e.target.closest(".b,#c")) stop(e); lt = t; }, np);
+    document.addEventListener("dblclick", (e) => e.preventDefault());
+    const fix = () => { const b = big(); document.documentElement.classList.toggle("zoomed", b); if (b && !zm) { zm = document.createElement("div"); zm.id = "zm"; zm.textContent = "画面が大きくなっています。二本の指でつまむと、もどります"; document.body.append(zm); mt.content = mc + ",minimum-scale=1"; setTimeout(() => (mt.content = mc), 60); } if (zm) { zm.hidden = !b; if (b) zm.style.cssText = `left:${vv.pageLeft + 12 / vv.scale}px;top:${vv.pageTop + 12 / vv.scale}px;width:${vv.width * vv.scale - 24}px;transform:scale(${1 / vv.scale})`; } };
+    if (vv) { vv.addEventListener("resize", fix); vv.addEventListener("scroll", fix); fix(); } }
   document.addEventListener("visibilitychange", () => { resetStick(); if (document.visibilityState === "hidden" && G.sc && !G.loading) keepAt(); Snd.hush(document.visibilityState === "hidden" ? 0 : 0.8); }); cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); location.reload(); });
 }
 
