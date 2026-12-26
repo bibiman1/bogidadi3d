@@ -1,0 +1,3 @@
+// 公開する計算そのもの(now/g007/toki.js)で、置いた部屋を調べる。node tamesu.js
+const { arieru } = require("../../../now/g007/toki.js"), S = require("fs").readFileSync(__dirname + "/../../../now/g007/work.js", "utf8"), HEYA = JSON.parse(S.match(/HEYA = (\[\[.*?\]\]);/)[1]);
+for (const [e, s, h] of HEYA) { const t = Date.now(), r = arieru(h, e, s, 1e9); console.log(h, "成り行き", r.kazu, "ためした数", r.mita, Date.now() - t, "ミリ秒", r.michi.map((m) => m.map((q, k) => (k ? "入口のない子 " : "はじめの子 ") + q.length + " 歩、時刻 " + Math.min(...q.map((v) => v[0])) + "〜" + Math.max(...q.map((v) => v[0])) + "、ぶつかり " + q.filter((v) => v[5]).length).join(" と ")).join(" | ")); }
