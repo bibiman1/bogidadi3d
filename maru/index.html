@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ぼぎだぢ まるのみ</title>
+<meta name="description" content="ちいさな粘土のきーが、星をまるごとこねて、のみこんで、かえす">
+<style>
+@font-face{font-family:Dot;src:url(../font/DotGothic16-Regular.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;touch-action:none}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#f2ede0;color:#fff;font:16px/1.5 Dot,"Hiragino Kaku Gothic ProN",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.t{position:fixed;pointer-events:none;text-shadow:0 2px 0 rgba(40,24,16,.55),0 0 12px rgba(40,24,16,.35)}
+#size{left:18px;top:max(14px,env(safe-area-inset-top));font-size:42px;line-height:1}#size small{font-size:17px}
+#dots{left:20px;top:calc(max(14px,env(safe-area-inset-top)) + 52px);display:flex;gap:6px}#dots i{width:13px;height:13px;border-radius:50%;background:rgba(40,24,16,.35);border:2px solid rgba(255,255,255,.75)}#dots i.on{background:var(--c);border-color:#fff}
+#feed{left:20px;bottom:max(26px,env(safe-area-inset-bottom));font-size:18px;line-height:1.45}#feed p{margin:0;opacity:.85}#feed .new{color:#ffe08a;opacity:1}#feed i{font-style:normal}
+.touch #feed{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 80px)}
+#hint{left:0;right:0;bottom:21%;text-align:center;font-size:19px;padding:0 24px}
+#big{left:0;right:0;top:19%;text-align:center;opacity:0;transform:scale(.8);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}#big.on{opacity:1;transform:none}#bigA{font-size:clamp(30px,8.6vw,64px);line-height:1.2;padding:0 12px}#bigB{font-size:clamp(16px,4.4vw,24px)}
+#goal{left:0;top:0;white-space:nowrap;font-size:15px;text-align:center;padding-bottom:4px}#goal::after{content:"";display:block;width:0;height:0;margin:3px auto 0;border:8px solid transparent;border-top:11px solid #fff;border-bottom:0}#goal.ok{color:#ffe08a;font-size:19px}#goal.ok::after{border-top-color:#ffe08a}#goal.edge::after{transform:rotate(calc(3.1416rad - var(--r)))}
+.b{position:fixed;border:0;border-radius:50%;color:#fff;background:rgba(56,34,24,.62);font:18px/1.1 Dot,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}.b:active{background:#e8872f}.b kbd{font:12px/1 Dot;opacity:.75;display:block;margin-top:3px}.touch .b kbd{display:none}
+#bT{right:20px;bottom:max(30px,env(safe-area-inset-bottom));width:92px;height:92px;font-size:20px}#bJ{right:122px;bottom:max(20px,env(safe-area-inset-bottom));width:76px;height:76px}
+body:not(.touch) #bT{width:72px;height:72px;font-size:17px}body:not(.touch) #bJ{width:64px;height:64px;right:102px;font-size:16px}
+[data-mode=title] :is(.hud,#goal,#feed,#hint),[data-mode=swirl] .b,[data-mode=dark] :is(#bJ,#size,#dots),[data-mode=give] :is(#bJ,#dots),[data-mode=dark] #bT,[data-mode=space] :is(#bT,#dots){display:none}[data-mode=dark] #bT.on{display:grid}
+[data-mode=dark] #bT,[data-mode=give] #bT{display:grid;background:#e8872f}
+#joy{position:fixed;left:0;top:0;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.45);pointer-events:none}#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.6)}
+#ttl{position:fixed;inset:0;pointer-events:none;display:grid;align-content:space-between;justify-items:center;padding:7vh 20px 8vh;text-align:center;text-shadow:0 3px 0 rgba(60,34,20,.55),0 0 18px rgba(60,34,20,.35)}#ttl h1{margin:0;font:400 min(20vw,22vh,148px)/1 Dot}#ttl p{margin:0;font-size:20px}#ttl small{font-size:18px;display:block}
+#end{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:rgba(40,24,16,.55);text-align:center;font-size:20px;line-height:2}#end b{font-weight:400;font-size:28px;color:#ffe08a}#end button{font:20px/1 Dot;color:#2a1a12;background:#ffe08a;border:0;border-radius:30px;height:56px;padding:0 30px;cursor:pointer}
+#bR{position:fixed;right:16px;top:max(14px,env(safe-area-inset-top));font:14px/1 Dot;color:#fff;background:rgba(56,34,24,.5);border:0;border-radius:20px;height:40px;padding:0 14px;cursor:pointer}body:not([data-mode=title]) #bR,.fresh #bR{display:none}
+#ld,#ng{position:fixed;inset:0;display:grid;place-items:center;background:#f2ede0;color:#38221a;padding:24px;text-align:center}#ld i{width:52px;height:34px;border-radius:50%;background:#f3e2ae;box-shadow:inset 0 -7px 0 #dcc58a;animation:h .6s ease-in-out infinite alternate}@keyframes h{to{transform:translateY(-14px) scale(.95,1.06)}}
+</style>
+</head>
+<body data-mode="title">
+<canvas id="c" aria-label="粘土の丸い星。矢印キーでうごき、スペースではずみ、X でちぎって投げる"></canvas>
+<div id="size" class="t hud"></div><div id="dots" class="t hud" aria-hidden="true"></div>
+<div id="goal" class="t" hidden><span id="gT"></span></div>
+<div id="feed" class="t" aria-hidden="true"></div><div id="hint" class="t" hidden></div>
+<div id="big" class="t"><div id="bigA"></div><div id="bigB"></div></div>
+<div id="joy" hidden><div id="knob"></div></div>
+<button id="bJ" class="b hud"><span>はずむ<kbd>スペース</kbd></span></button><button id="bT" class="b hud"><span>ちぎる<kbd>X</kbd></span></button>
+<div id="ttl"><div><small>ぼぎだぢ</small><h1>まるのみ</h1></div><p><span id="st">さわると はじまる</span></p></div>
+<button id="bR">はじめから</button>
+<div id="end" hidden><div id="endT"></div><button onclick="location.reload()">もういちど</button></div>
+<div id="ld"><i></i></div>
+<div id="ng" hidden>この端末のブラウザでは、立体の描画(WebGL2)が使えないようです。</div>
+<script src="gfx.js?v=5"></script><script src="sound.js?v=5"></script><script src="world.js?v=5"></script><script src="game.js?v=5"></script>
+</body>
+</html>
