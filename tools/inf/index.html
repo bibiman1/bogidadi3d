@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>きー、つぎ</title>
-<meta name="claude:search" content="粘土の饅頭のような生き物「きー」が一匹いるだけの小さな世界。ボタンを押すたびに AI が触られ方を読み、世界のプログラムを丸ごと書きなおし、次の自分への指示も書きかえる。全画面の実験的なゲームで、世代を行き来でき、中身のコードもすべて見られる。自己書きかえゲーム、生成ゲーム。">
+<meta name="claude:search" content="粘土の饅頭のような生き物「きー」が一匹いるだけの小さな世界。一度ボタンを押すと、AI が触られ方を読んで世界のプログラムを自分で書きなおしつづけ、考え方も書きかえる。触られない世代は絶えて枝分かれする。全画面の実験的なゲームで、世代を行き来でき、中身のコードもすべて見られる。自己書きかえゲーム、生成ゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -25,7 +25,7 @@ form button,#info button{padding:0 20px;cursor:pointer;touch-action:manipulation
 <pre id="code" aria-hidden="true"></pre>
 <p id="say" role="status"></p>
 <form id="f"><button type="button" id="gen" aria-label="この世代の中身を見る">0</button><input id="word" maxlength="200" autocomplete="off" placeholder="ひとこと。なくてもいい" aria-label="ひとこと"><button id="go">ゆだねる</button></form>
-<div id="info" hidden><header><button id="prev">前の世代</button><button id="next">次の世代</button><button id="close">とじる</button></header><h2 id="iN"></h2><p id="iS"></p><h2>つぎの自分への指示</h2><p id="iG"></p><h2>AI に渡した、触られ方の記録</h2><pre id="iL"></pre><h2>この世界のプログラム</h2><pre id="iC"></pre></div>
+<div id="info" hidden><header><button id="prev">前の世代</button><button id="next">次の世代</button><button id="close">とじる</button></header><h2 id="iN"></h2><p id="iS"></p><h2>系統</h2><pre id="iT"></pre><h2>AI の考え方(AI が自分で書きかえる)</h2><p id="iH"></p><h2>つぎの自分への指示</h2><p id="iG"></p><h2>AI に渡した、触られ方の記録</h2><pre id="iL"></pre><h2>この世界のプログラム</h2><pre id="iC"></pre></div>
 <script src="runtime.js"></script>
 <script src="main.js"></script>
 </body>

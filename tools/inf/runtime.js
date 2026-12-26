@@ -6,6 +6,7 @@ function RUNTIME() {
   const post = (m) => self.postMessage(m), TAU = Math.PI * 2;
   const note = (f, len = 0.3, type = "sine", gain = 0.1, to = 0) => post({ k: "note", f, len, type, gain, to });
   const log = (s) => post({ k: "log", s: String(s).slice(0, 120) });
+  let rp = 0; const ripe = () => { if (!rp++) post({ k: "ripe" }); };
   const keep = () => { try { post({ k: "mem", m: JSON.stringify(mem).slice(0, 6000) }); } catch (e) { /* 残せない形なら残さない */ } };
   // きー。つぶれた饅頭。耳も手足もない。黒い点の目、つぶれた円柱のだいだい色の鼻
   const kii = (cx, cy, r, o = {}) => {
