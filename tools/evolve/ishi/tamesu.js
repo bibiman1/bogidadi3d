@@ -1,0 +1,6 @@
+// 石の形だけを物理に渡して転がし、ねらった線とくらべる。node tamesu.js 名前 → ずれ、かかった秒、/tmp/ishi/名前.ato.json
+const { ishi, susumu } = require("../../../now/g003/butsuri.js"), fs = require("fs");
+for (const nm of process.argv.slice(2)) { const J = JSON.parse(fs.readFileSync(`/tmp/ishi/${nm}.json`)), s = ishi(new Float32Array(J.P.flat())), tr = []; s.x = J.c[0][0]; s.y = J.c[0][1]; let t = 0, still = 0, px = 9, py = 9; const dt = 1 / 240;
+  while (t < 200 && still < 2) { susumu(s, dt); t += dt; if (Math.round(t * 240) % 8 === 0) { tr.push([s.x, s.y, s.v, s.h]); } if (Math.hypot(s.x - px, s.y - py) > 0.02) { px = s.x; py = s.y; still = 0; } else still += dt; }
+  let D = 0, cov = 0; for (const [x, y] of J.c) { let m = 9; for (const q of tr) m = Math.min(m, Math.hypot(q[0] - x, q[1] - y)); if (m < 0.12) cov++; } for (const q of tr) { let m = 9; for (const [x, y] of J.c) m = Math.min(m, Math.hypot(q[0] - x, q[1] - y)); D = Math.max(D, m); }
+  console.log(nm, "秒", t.toFixed(1), "書けた割合", (cov / J.c.length).toFixed(3), "いちばんのずれ", D.toFixed(3), "高さ", tr[0][3].toFixed(4), "→", s.h.toFixed(4), "おわりの差", Math.hypot(s.x - J.c.at(-1)[0], s.y - J.c.at(-1)[1]).toFixed(3)); fs.writeFileSync(`/tmp/ishi/${nm}.ato.json`, JSON.stringify(tr)); }
