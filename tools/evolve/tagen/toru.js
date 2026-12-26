@@ -1,0 +1,9 @@
+const http=require("http"),fs=require("fs"),path=require("path"),ROOT=path.resolve(__dirname,"../../.."),pw=require("playwright"),OUT=process.argv[2]||"/tmp/tagen";
+const TY={".html":"text/html",".js":"text/javascript",".json":"application/json"};
+(async()=>{const s=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split("?")[0]));if(f.endsWith("/"))f+="index.html";fs.readFile(f,(e,d)=>e?r.writeHead(404).end():r.writeHead(200,{"Content-Type":TY[path.extname(f)]||"application/octet-stream"}).end(d))});await new Promise(k=>s.listen(0,"127.0.0.1",k));
+const b=await pw.chromium.launch({args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]});const p=await b.newPage({viewport:{width:320,height:320}});p.on("pageerror",e=>console.log(e.message));
+await p.goto(`http://127.0.0.1:${s.address().port}/now/g001/`);await p.waitForFunction(()=>typeof P!=="undefined"&&P,null,{timeout:120000});
+const list=await p.evaluate(()=>{window._stop=1;mem.heap=[];fall=null;C.o.scale=1;return ["ki",...KEYS,...BEASTS].filter(m=>C.m[m])});
+fs.mkdirSync(OUT+"/src",{recursive:true});fs.writeFileSync(OUT+"/list.json",JSON.stringify(list));
+for(const m of list)for(const [k,c] of [["a",[.05,.05,.05]],["b",[.05,1.2,.05]]]){const d=await p.evaluate(([m,c])=>{const w={...STU([.4,.4,.4],c),hor:c,top:c};P={k:"end",a:"",b:()=>"",w,cam:()=>[[0,401.4,7.2],[0,400,0]],draw(){const q=C.m[m],e=[0,1,2].map(i=>q.hi[i]-q.lo[i]);const h=2.7,s=h/Math.max(e[1],e[0]*.8,e[2]*.62);put(m,{y:400-Math.min(h,e[1]*s)/2,h,r:m==="ki"?-.15:-.5})}};t=3;fall=null;for(let i=0;i<2;i++)draw();return document.getElementById("c").toDataURL("image/png")},[m,c]);fs.writeFileSync(`${OUT}/src/${m}_${k}.png`,Buffer.from(d.split(",")[1],"base64"))}
+console.log(list.length);await b.close();s.close()})();
