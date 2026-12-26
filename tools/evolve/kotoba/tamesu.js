@@ -1,0 +1,5 @@
+// 公開するページと同じ計算で、はじめて見る並びを数える。node tamesu.js [置いた所] [数]
+const fs = require("fs"), path = require("path"), d = path.resolve(process.argv[2] || path.join(__dirname, "../../../now/g005")), G = require(path.join(d, "kuni.js")).KUNI, n = +process.argv[3] || 1000, b = fs.readFileSync(d + "/kuni.bin"), U = G.hodoku(JSON.parse(fs.readFileSync(d + "/kuni.json")), b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+let z = 20270101; const r = (k) => { z = (Math.imul(z, 1103515245) + 12345) & 0x7fffffff; return Math.floor(z / 0x80000000 * k); }, kakusu = (s) => { let h = 0n; for (const v of s) h = (h * 1000003n + BigInt(v) + 7n) % 2147483647n; return h % 10n === 0n; }, L = [];
+while (L.length < n) { const s = Array(G.C).fill(0), k = 1 + r(4); while (s.filter(Boolean).length < k) s[r(G.C)] = 1 + r(G.K); if (kakusu(s)) L.push(s); }
+U.forEach((w, i) => console.log("書く国", i + 1, U.map((y, j) => { let a = 0, m = 0, t = 0; for (const s of L) { const o = G.yomu(y, G.sumi(G.sen(G.kaku(w, s)))); a += s.every((v, c) => v === o[c]); s.forEach((v, c) => { if (v) { t++; m += v === o[c]; } }); } return `読む国${j + 1}: 全部 ${a}/${n} 物 ${m}/${t}`; }).join("  ")));
