@@ -58,7 +58,7 @@ function run(g, mem) {
 }
 const dim = () => ({ W: innerWidth, H: innerHeight, D: Math.min(2, devicePixelRatio || 1) });
 async function enter(i, L) { const g = gens[i]; L = L || await run(g, g.mem); const old = live; live = L; cur = i; if (old) { old.cv.style.opacity = 0; old.stop(); } L.cv.style.opacity = 1; $("gen").textContent = g.n; fresh(); }
-async function broke(m) { say("この世代は、こわれた。ひとつ前へもどる"); const i = Math.max(0, cur - 1); live = null; gens[cur].broken = m; try { await enter(i); } catch (e) { say("動かせなかった。ページを開きなおしてください"); } }
+async function broke(m) { say("この世代は、こわれた。ひとつ前へもどる"); const i = Math.max(0, cur - 1); live = null; auto = 0; label(); if (gens[cur].n) { gens[cur].fate = "動いている途中で、こわれた: " + m; keepAll(gens[cur]); } try { await enter(i); } catch (e) { say("動かせなかった。ページを開きなおしてください"); } }
 
 // ---- 触られ方
 const send = (m, tr) => live && live.w && live.w.postMessage(m, tr), touchRec = () => { const n = Date.now(); act(n); if (!rec.first) rec.first = n - rec.t0; rec.still = Math.max(rec.still, n - rec.last); rec.last = n; }, cell = (e) => Math.min(2, e.clientX / innerWidth * 3 | 0) + 3 * Math.min(2, e.clientY / innerHeight * 3 | 0), CN = ["左上", "上", "右上", "左", "まん中", "右", "左下", "下", "右下"];
