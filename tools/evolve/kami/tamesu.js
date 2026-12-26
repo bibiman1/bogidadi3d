@@ -1,0 +1,6 @@
+// 公開する計算で、いくつもの絵と紙の大きさをとき、できた点だけから数えなおす。node tools/evolve/kami/tamesu.js [回数]
+const { Kami } = require("../../../now/g008/hontou.js"), n = +(process.argv[2] || 12), r = (() => { let s = 5; return () => (s = s * 16807 % 2147483647) / 2147483647; })(); let all = 0, ng = 0, ms = [], nokori = 0;
+for (let q = 0; q < n; q++) { const [C, R] = [[20, 64], [35, 35], [47, 27]][q % 3], K = new Kami(C, R, 100 + q); for (let i = 0; i < 6; i++) { const x = r() * K.W, y = r() * K.H, a = 15 + r() * K.W * .35, b = 15 + r() * K.H * .3; for (let p = 0; p < K.art.length; p++) if (((p % K.W - x) / a) ** 2 + (((p / K.W | 0) - y) / b) ** 2 < 1) K.art[p] ^= 1; } for (let i = 0; i < K.N; i++) { K.v[i] = 500; } K.kazoe();
+  if (q < 3) { K.wa(); const V = K.v.slice(), k = K.k.slice(); let best = 1e9; for (let t = 0; t < 5000; t++) { for (let i = 0; i < K.N; i++) K.v[i] = K.S[i]; K.wa(); best = Math.min(best, K.uso()); } console.log(`くらべ: 数えた数に書きかえるだけを 5000 回。いちばん少ない時の うそ ${best} / ${K.N}`); K.v = V; K.k = k; }
+  const t = Date.now(), b = K.toku(60000); ms.push(Date.now() - t); nokori += b > 0; all += K.N; ng += K.tashikame(); }
+ms.sort((a, b) => a - b); console.log(`絵 ${n}、数 ${all}、数えなおして ちがった数 ${ng}、とけなかった絵 ${nokori}、時間 ms 中ほど ${ms[n >> 1]} いちばん長い ${ms[n - 1]}`);
