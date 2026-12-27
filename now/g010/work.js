@@ -1,0 +1,35 @@
+// 見せる所だけ。絵は soto.js(裏の手)が、作り方(j.json)と、きーの丸から、その場でかく
+(() => {
+  const KAMI = "#f3ecdb", SUMI = "#24345f", AKA = "#c8402a", YORU = "#131c38", c = document.getElementById("c"), g = c.getContext("2d"), mk = (a, w) => { const k = document.createElement("canvas"); k.width = w; k.height = a.length / 4 / w; k.getContext("2d").putImageData(new ImageData(a, w), 0, 0); return k; }, yu = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+  let W, H, D, FS, BAR, TC, TS, MH, J = 0, t = 0, i = 0, w = null; const kotoba = [], hako = [];
+  // 一代の時間: 箱が出る、この中にない絵、いちばん近い絵、言葉になる
+  const A = 3.2, B = 5.9, E = 9, Z = 10.2, OWARI = 26;
+  const hiro = () => { D = Math.min(3, devicePixelRatio || 1); W = c.width = Math.round(innerWidth * D); H = c.height = Math.round(innerHeight * D); FS = Math.round(Math.min(W / 21, H / 22)); const n = J + 1 || 45; let r = 2; for (;; r++) { TC = Math.ceil(n / r); TS = Math.floor((W - FS) / TC); if (TS * r > H * .13 || r > 4) break; } TS = Math.min(TS, Math.floor(H * .2 / r)); BAR = TS * r + FS * 3.3; MH = H - BAR; };
+  const tana = (k) => [(W - TS * TC) / 2 + k % TC * TS, H - BAR + FS * 2.7 + (k / TC | 0) * TS];
+  // 箱の n 枚を、すきまなく並べる
+  const narabi = (h) => { let C = 1; while (Math.ceil(h.N / C) * W / C > MH && C < 400) C++; const s = W / C, L = Math.ceil(h.N / C); return { C, s, y: Math.max(0, (MH - L * s) / 2) }; };
+  const itan = (h) => { if (h.k0 && h.k0.width === W && h.k0.height === MH) return h.k0; const k = h.k0 = document.createElement("canvas"); k.width = W; k.height = MH; const q = k.getContext("2d"), n = narabi(h), m = Math.max(0, n.s * .06); q.fillStyle = YORU; q.fillRect(0, 0, W, MH); q.imageSmoothingEnabled = n.s < h.z * 2; q.imageSmoothingQuality = "high"; for (let e = 0; e < h.N; e++) { const x = e % n.C * n.s, y = n.y + (e / n.C | 0) * n.s; q.drawImage(h.im, e % h.C * h.z, (e / h.C | 0) * h.z, h.z, h.z, x + m / 2, y + m / 2, n.s - m, n.s - m); } return k; };
+  const ji = (s, x, y, col, f = 1, al = "center") => { g.font = `${Math.round(FS * f)}px Dot,sans-serif`; const w0 = g.measureText(s).width; if (w0 > W * .94) g.font = `${Math.floor(FS * f * W * .94 / w0)}px Dot,sans-serif`; g.textAlign = al; g.textBaseline = "middle"; g.fillStyle = col; g.fillText(s, x, y); };
+  const hame = (im, x, y, s, a = 1, b = 0) => { g.globalAlpha = a; if (b) { g.fillStyle = "rgba(10,14,30,.45)"; g.fillRect(x - b * .4, y + b * .6, s + b * 1.8, s + b * 1.8); g.fillStyle = KAMI; g.fillRect(x - b, y - b, s + b * 2, s + b * 2); } g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, x, y, s, s); g.globalAlpha = 1; };
+  const fuda = (s, x, y, col, a) => { g.globalAlpha = a; const w1 = FS * (s.length * .95 + 1); g.fillStyle = "#0e142c"; g.fillRect(x - w1 / 2, y - FS * .8, w1, FS * 1.6); ji(s, x, y, col, .95); g.globalAlpha = 1; };
+  let machi = 0;
+  function step(d) { if (J && i >= J) { t += d; if (t > OWARI) { t = 0; i = 0; } return; } if (!hako[i] || !kotoba[i + 1]) { machi += d; return; } t += d * (i < 3 ? 1 : 1.45); if (t > Z) { t -= Z; i++; } }
+  function draw() { g.fillStyle = YORU; g.fillRect(0, 0, W, H); if (!kotoba[0]) return; const owari = J && i >= J, h = hako[i], n = i + 1;
+    if (owari) return kabe();
+    if (!h && i) g.drawImage(itan(hako[i - 1]), 0, 0); else if (!h) { const s = Math.min(W, MH) * .8; hame(kotoba[i], (W - s) / 2, (MH - s) / 2, s); } else { if (t < 1.2 && i) g.drawImage(itan(hako[i - 1]), 0, 0); g.globalAlpha = yu(t / 1.2); g.drawImage(itan(h), 0, 0); g.globalAlpha = 1; }
+    const yo = h ? yu((t - A) / .7) * (1 - yu((t - E) / .9)) : 0; if (yo) { g.fillStyle = `rgba(14,20,44,${.62 * yo})`; g.fillRect(0, 0, W, MH); }
+    // 下の棚: いまの言葉
+    g.fillStyle = KAMI; g.fillRect(0, MH, W, BAR); for (let k = 0; k < n; k++) { const [x, y] = tana(k); hame(kotoba[k], x + D, y + D, TS - D * 2); }
+    const sen = MH + FS * 1.45; if (!h) ji(i ? "つぎの絵を、ぜんぶ作っている" : "はじめの、ひとつ", W / 2, sen, SUMI);
+    else if (t < A) ji(n === 1 ? `この絵から、ひと手で作れる絵 ぜんぶ ${h.N}` : `${n} の絵から、ひと手で作れる絵 ぜんぶ ${h.N.toLocaleString("en")}`, W / 2, sen, SUMI); else if (t < E) ji("この中に、ない絵をさがす", W / 2, sen, AKA); else ji("これも、材料にする", W / 2, sen, AKA);
+    if (h && t > A) { const yoko = W > MH * 1.25, s1 = yoko ? Math.min(W * .5, MH * .74) : Math.min(W * .84, MH * .58), s2 = yoko ? s1 * .62 : Math.min(s1 * .48, MH * .23), nb = narabi(h), qx = h.k % nb.C * nb.s, qy = nb.y + (h.k / nb.C | 0) * nb.s, u = yu((t - B) / .8) * (1 - yu((t - E) / .5)), p = yu((t - A) / .7), z = yu((t - E) / 1.1), [ex, ey] = tana(n);
+      const x1 = yoko ? (W - s1 - (s2 + FS * 2)) / 2 : (W - s1) / 2, y1 = yoko ? (MH - s1 + FS * 1.6) / 2 : (MH - s1 - s2 - FS * 2.6) / 2 + FS * .8, x2 = yoko ? x1 + s1 + FS * 2 : (W - s2) / 2, y2 = yoko ? (MH - s2 + FS * 1.6) / 2 : y1 + s1 + FS * 2.6;
+      if (u) { const a = Math.max(nb.s, D * 4); g.globalAlpha = u; g.strokeStyle = "#ffd873"; g.lineWidth = D * 1.6; g.strokeRect(qx + nb.s / 2 - a / 2, qy + nb.s / 2 - a / 2, a, a); g.beginPath(); g.moveTo(qx + nb.s / 2, qy + nb.s / 2); g.lineTo(x2 + s2 / 2, y2 + s2 / 2); g.stroke(); hame(h.ch, x2, y2, s2, u, D * 2); if (u > .97) fuda("中で、いちばん近い絵", x2 + s2 / 2, y2 - FS * 1.05, "#ffd873", (u - .97) / .03); }
+      /* 細かい模様を動かすと、ちらつく。動かさず、とかす */ hame(kotoba[n], x1, y1, s1, p * (1 - z), D * 5); if (z) hame(kotoba[n], ex + D, ey + D, TS - D * 2, z); if (p === 1 && !z) fuda("この中に、ない絵", x1 + s1 / 2, y1 - FS * 1.15, KAMI, 1); } }
+  // おわり: 全部の言葉を、見つかった順に
+  function kabe() { const n = J + 1; let C = 1; while (Math.ceil(n / C) * W / C > H - FS * 2.9) C++; const s = W / C, L = Math.ceil(n / C), y0 = Math.max(0, (H - FS * 2.9 - L * s) / 2); g.globalAlpha = 1; for (let k = 0; k < n; k++) { const a = yu((t - .4 - k * .16) / .6); if (a) { const x = k % C * s, y = y0 + (k / C | 0) * s, m = Math.max(D, s * .03); hame(kotoba[k], x + m / 2, y + m / 2, s - m, a * yu((OWARI - t) / 1.2)); } } g.fillStyle = KAMI; g.fillRect(0, H - FS * 2.9, W, FS * 2.9); ji(`はじめの顔ひとつから、${J} 回、外へ出た`, W / 2, H - FS * 1.45, SUMI); }
+  c.addEventListener("pointerdown", () => { if (J && i >= J) { t = Math.max(t, OWARI - 1.2); return; } if (!hako[i]) return; t = t < A ? A : t < B ? B : Math.max(t, E); });
+  addEventListener("resize", hiro);
+  fetch("j.json").then((r) => r.json()).then((j) => { J = j.length; hiro(); const R = Math.min(640, Math.round(Math.min(innerWidth, innerHeight) * Math.min(2, devicePixelRatio || 1) * .84)); w = new Worker("soto.js"); w.onmessage = ({ data: m }) => { kotoba[m.n] = mk(m.e, m.R); if (m.n) hako[m.n - 1] = { N: m.N, z: m.z, C: m.C, k: m.k, d: m.d, im: mk(m.at, m.C * m.z), ch: mk(m.ch, m.Q) }; w.postMessage({}); }; w.postMessage({ j, R, Q: 240 }); });
+  hiro(); window._t = { step, draw, hako, kotoba, get i() { return i; }, get t() { return t; }, get J() { return J; }, get machi() { return machi; } }; let la = 0; const loop = (n) => { if (window._stop) return; step(Math.min(.05, (n - la) / 1000 || 0)); la = n; draw(); requestAnimationFrame(loop); }; (document.fonts ? document.fonts.load("20px Dot", "絵") : Promise.resolve()).finally(() => requestAnimationFrame(loop));
+})();
