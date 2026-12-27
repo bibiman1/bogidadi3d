@@ -1,0 +1,5 @@
+// 公開する計算(nagare.js)だけで、粒が、どの回にも自分の色の所にいるか。もどすと、始めにもどるか。node tamesu.js now/g012 絵の所 絵の名...
+const fs=require("fs"),path=require("path"),[d,o,...J]=process.argv.slice(2),r=path.resolve(d),Na=require(r+"/nagare.js"),K=JSON.parse(fs.readFileSync(r+"/e.json")),b=fs.readFileSync(r+"/tsubu.bin"),Z=new Float64Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),X=Z.slice(),P=new Float64Array(K.michi.map(v=>v/1048576)),N=P.length/2-1,M=K.dai+K.kon;
+const I=J.map(j=>fs.readFileSync(`${o}/${j}.bin`)),iru=k=>{let n=0;for(let q=0;q<M;q++)n+=I[k][((X[2*q+1]+1)*256|0)*512+((X[2*q]+1)*256|0)]===(q<K.dai?1:2);return n};
+const OB=[Z.slice()];const t0=Date.now();console.log(J[0],iru(0),"/",M);for(let k=1;k<K.kai;k++){for(let i=0;i<N;i++)Na.susumu(X,M,P,i,1,K.S2);OB.push(X.slice());console.log(J[k],iru(k))}console.log("一歩",((Date.now()-t0)/N/(K.kai-1)).toFixed(2),"ミリ秒");
+for(let k=K.kai-1;k>0;k--){X.set(OB[k]);for(let i=N-1;i>=0;i--)Na.susumu(X,M,P,i,-1,K.S2);const e=[];for(let q=0;q<2*M;q++)e.push(Math.abs(X[q]-OB[k-1][q]));e.sort((a,b)=>a-b);console.log("もどりの一回",J[k],"→",J[k-1],"ずれの まんなか",e[M],"いちばん",e[2*M-1])}
