@@ -1,0 +1,3 @@
+// 公開する計算(now/g009/toi.js)を、C の答え(toi.c が出した kN.txt)と、一問ずつ比べる。node tamesu.js kN.txt のある所
+const { Toi } = require("../../../now/g009/toi.js"), fs = require("fs"); let all = 0;
+for (const N of [3, 4, 5, 6, 7, 8]) { const t = Date.now(), T = new Toi(N), K = fs.readFileSync(`${process.argv[2]}/k${N}.txt`, "utf8"); let bad = 0; const h = {}, E = new Set; for (const q of T.by) { const r = T.kiku(q); h[r] = (h[r] || 0) + 1; bad += K[q] !== String(r); if (r === 3) E.add(T.S.get(q)); } all += E.size; console.log(`${N}×${N}`, JSON.stringify(h), "絵", E.size, "くいちがい", bad, ((Date.now() - t) / 1000).toFixed(1) + "秒"); } console.log("絵の合計", all);
