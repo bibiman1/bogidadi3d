@@ -1,0 +1,7 @@
+const{Ike,Ame}=require("./nami.js"),E=require("./e.js"),fs=require("fs");const W=128,H=256,k=new Ike(W,H);let t=Date.now();const kz=+process.argv[2]||700,A=new Ame(k,{kazu:kz,max:+process.argv[3]||1,lo:+process.argv[5]||1.2,hi:+process.argv[6]||7,amari:+process.argv[7]||1.6});console.log("用意",Date.now()-t);
+const pgm=(f,z,s)=>fs.writeFileSync(f,Buffer.concat([Buffer.from(`P5 ${W} ${H} 255\n`),Buffer.from(Array.from(z,v=>Math.max(0,Math.min(255,128+v*s))))]));
+const T=E.nuru(W,H,[{P:E.tori(0),x:64,y:128,r:56}]);const m=T.reduce((a,b)=>a+b)/T.length;const amp=+process.argv[4]||1;const a=T.map(v=>(v-m)*amp),b=new Float32Array(W*H);k.fft(a,b,false);
+// 絵の、細かすぎる所は、のぞく
+t=Date.now();const r=A.erabu([a,b],7);console.log("えらぶ",Date.now()-t,"ms 粒",r.D.length,"のこり",r.nokori.toFixed(3),"大きさ",r.D.map(d=>d.a).sort((a,b)=>b-a).filter((_,i)=>i%80===0).map(v=>v.toFixed(2)).join(" "));
+const D=r.D.sort((a,b)=>b.l-a.l);let now=7;const cap={};const shots=[3,1.5,.6,.3,.15,0,-.15,-.3,-.6,-1.5];let j=0;for(const s of shots){while(j<D.length&&D[j].l*k.dt>=s){const u=D[j].l*k.dt;k.susumu(now-u);now=u;k.otosu(D[j].x,D[j].y,D[j].a);j++}k.susumu(now-s);now=s;const z=k.mieru();let e=0;for(const v of z)e+=v*v;console.log(s,"rms",Math.sqrt(e/z.length).toFixed(3));pgm(`/tmp/n${shots.indexOf(s)}.pgm`,z,110/amp)}
+const pt=new Float32Array(W*H);for(const d of r.D)pt[d.y*W+d.x]=1;pgm("/tmp/pt.pgm",pt,127);
