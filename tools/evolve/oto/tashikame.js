@@ -1,0 +1,3 @@
+// ページの解き方(yure.js)で、砂の止まる所が手本と合うかを数える。node tashikame.js 手本.bin(6×N×N の 0/1、dasu のあと python で作る)
+const fs=require("fs"),path=require("path"),g=path.resolve(__dirname,"../../../now/g018"),toku=require(g+"/yure.js"),j=JSON.parse(fs.readFileSync(g+"/ita.json")),u=new Uint16Array(new Uint8Array(fs.readFileSync(g+"/ita.bin")).buffer),H=Float64Array.from(u,v=>v/65535);
+const N=j.N,o=[];for(const om of j.om){const t=Date.now(),[x,y]=toku(H,N,om,j.eta,j.pin);o.push(Buffer.from(x.buffer),Buffer.from(y.buffer));console.log(om.toFixed(4),Date.now()-t,"ms")}fs.writeFileSync("/tmp/s/js.bin",Buffer.concat(o));
