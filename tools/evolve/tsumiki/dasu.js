@@ -1,0 +1,6 @@
+// out-*.json と色を、ページ用の一枚にまとめ、まとめた物からもう一度はじめから計算して、建つかを確かめる。node dasu.js [置く所]
+const fs = require("fs"), path = require("path"), D = path.resolve(process.argv[2] || __dirname + "/../../../now/g023"), B = require(D + "/butsuri.js"), K = require("./kata.js"), o = {};
+for (const f of fs.readdirSync(__dirname)) { const m = f.match(/^out-(\w+)\.json$/); if (m) o[m[1]] = JSON.parse(fs.readFileSync(__dirname + "/" + f)).map((q, i) => [...q.slice(0, 10), q[10] || 1, K[m[1]][i][3]]); }
+fs.writeFileSync(D + "/otoshi.json", JSON.stringify(o));
+function yaru(L, zu) { const w = B.sekai(); let n = 0; for (;;) { while (n < L.length && L[n][0] <= w.t) { const q = L[n]; w.b.push(B.mono([q[8], q[9], q[10]], q[1] + (n === 1 ? zu : 0), ...q.slice(2, 8))); n++; } B.susumu(w); if (n >= L.length && w.b.every((b) => b.neru) || w.t > 9000) break; } return w; }
+for (const k in o) { const base = K[k]; for (const zu of [0, .0001, .001, .01, .02, .05]) { const w = yaru(o[k], zu); let ok = 0, top = 0; w.b.slice(1).forEach((b, i) => { const [s, x, y] = base[i]; if (Math.abs(b.x - x) < .3 && Math.abs(b.y - (y + (s[2] === 3 ? s[1] / 3 : s[1] / 2))) < .2) ok++; top = Math.max(top, b.y); }); console.log(k, "ずれ", zu, "あるべき所", ok + "/" + o[k].length, "いちばん上", top.toFixed(2), "秒", (w.t / 240).toFixed(1)); } }
