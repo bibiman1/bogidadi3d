@@ -1,0 +1,3 @@
+// ページの機械(wasm)が、さがした機械と最後の桁まで同じかを見る。node onaji.js
+const fs = require("fs"), D = __dirname + "/../../../now/g025/", b = Buffer.from(fs.readFileSync(D + "hako.js", "utf8").match(/"(.*)"/)[1], "base64"), o = JSON.parse(fs.readFileSync(D + "furi.json"));
+const X = new WebAssembly.Instance(new WebAssembly.Module(b)).exports; X.hajime(); for (const m of o.mono) X.oku(...m); const y = () => { for (let i = 0; i < 4000 && !X.nemuri(); i++) X.ippo(); }; y(); for (const f of o.furi) { for (let k = 0; k < 4; k++) X.kado(k, ...f.slice(4 * k, 4 * k + 4)); X.hure(); y(); } const d = new Float64Array(X.memory.buffer, X.miru(), 36); console.log(o.mono.map((_, i) => "   " + d[4 * i + 4] + " " + d[4 * i + 5]).join(""));
