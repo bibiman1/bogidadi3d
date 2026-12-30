@@ -1,0 +1,4 @@
+kitsune 6 80 1
+tori 50 34 1
+tokage 72 79 1
+ga -1 -1 1
