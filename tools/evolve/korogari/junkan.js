@@ -1,0 +1,7 @@
+// 石を長く転がし、くりかえしに落ちついたら、三分の一周期ずつおくらせた三つの、いちばん近い所をはかる。node junkan.js 束.json
+const B = require("./butsuri.js"), fs = require("fs"), L = JSON.parse(fs.readFileSync(process.argv[2])), sa = +(process.env.SA || .04), om = +(process.env.OM || .15), PN = +(process.env.PN || 12), E = 40;
+for (const q of L) { const b = B.ishi(Float64Array.from(q.V.flat()), q.X0, q.Y0, q.R), o = { sa, co: Math.sqrt(1 - sa * sa), om }, X = [], Y = [], at = [], y0 = q.Y0; let n = 1, bad = 0;
+  for (let t = 0; t < 3000 / B.DT; t++) { B.susumu([b], o); if (t % E) continue; X.push(b.x); Y.push(b.y); if (b.y > y0 + n * q.P) { at.push(X.length - 1); n++; if (n > PN) break; } if (Math.abs(b.x) > 5 || t * B.DT > 260 * n) { bad = 1; break; } }
+  if (bad || n <= PN) continue; const T = (at[PN - 1] - at[PN - 3]) / 2, T1 = at[PN - 1] - at[PN - 2], i0 = at[PN - 2], dx = X[i0 + T1] - X[i0]; if (Math.abs(at[PN - 2] - at[PN - 3] - T1) > 6) continue;
+  const f = (A, u) => { const i = Math.floor(u); return A[i] + (A[i + 1] - A[i]) * (u - i); }; let D = 9, s = Math.round(T / 3), P = Y[i0 + T1] - Y[i0]; for (let i = i0 - s; i + s < X.length - 1; i++) D = Math.min(D, Math.hypot(X[i] + dx / 3 - X[i + s], Y[i] + P / 3 - Y[i + s]));
+  const wx = X.slice(i0 - 0, i0 + T1); console.log(JSON.stringify({ k: q.k, D: +D.toFixed(3), T: +(T * E * B.DT).toFixed(1), nagare: +dx.toFixed(4), haba: +(Math.max(...wx) - Math.min(...wx)).toFixed(2), P: +P.toFixed(2) })); }
