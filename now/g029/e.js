@@ -1,0 +1,27 @@
+// 動く影絵。鏡の大きさは横 2、たて 1.7。d は黒くぬる紙、u は 0..1 の時(ひとまわり)
+"use strict";
+const E = (() => { const TAU = Math.PI * 2, rad = (a) => a * Math.PI / 180, W = 2, H = 1.7;
+  const kado = (p, a, l) => [p[0] + l * Math.sin(rad(a)), p[1] - l * Math.cos(rad(a))];
+  const key = (K, u) => { const n = K.length; u = (u - Math.floor(u)) * n; const i = Math.floor(u), t = u - i, p = [-1, 0, 1, 2].map((j) => K[(i + j + n) % n]); return p[0].map((_, k) => { const [a, b, c, e] = p.map((q) => q[k]); return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3); }); };
+  const bou = (d, a, b, ra, rb) => { const n = 12; for (let i = 0; i <= n; i++) { const t = i / n; d.beginPath(); d.arc(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, ra + (rb - ra) * t, 0, TAU); d.fill(); } };
+  const MAE = [[38, 34, 45], [12, 10, 25], [-16, -24, -30], [-28, -62, -95], [2, -88, -130], [42, -48, -80], [62, 6, -10], [56, 40, 40]], ATO = [[52, 2, 30, 50], [28, -18, 16, 30], [2, -40, -4, 5], [-20, -58, -34, -50], [-10, -82, -58, -90], [22, -72, -30, -60], [52, -38, 4, -10], [62, -10, 30, 35]];
+  function uma(d, u) { const L = .82, w = TAU * u * 3, ph = u * 3; d.save(); d.translate(-1 - 1.0 * L + (2 + 2 * L) * u, .2); d.scale(L, L); // kaze/e.py の馬とおなじ
+    const bob = .035 * Math.cos(w + 2.2), pit = rad(5 * Math.sin(w + .6)), B = (x, y) => [x * Math.cos(pit) - (y - .74) * Math.sin(pit), .74 + bob + x * Math.sin(pit) + (y - .74) * Math.cos(pit)], sh = B(.34, .7), hp = B(-.38, .74), k = (a, b, c, e) => bou(d, a, b, c, e);
+    for (const o of [0, .13]) { const a = key(ATO, ph + o), q = kado(hp, a[0], .25), r = kado(q, a[1], .25), t = kado(r, a[2], .25); k(hp, q, .15, .09); k(q, r, .088, .05); k(r, t, .046, .038); k(t, kado(t, a[3], .09), .038, .044); }
+    for (const o of [.56, .74]) { const a = key(MAE, ph + o), q = kado(sh, a[0], .3), r = kado(q, a[1], .26), t = kado(r, a[2], .1); k(sh, q, .105, .055); k(q, r, .05, .038); k(r, t, .036, .044); }
+    k(B(-.36, .78), B(-.05, .74), .165, .165); k(B(-.05, .74), B(.3, .75), .165, .175); const n = 5 * Math.sin(w + 2.6), nk = B(.36, .82), po = kado(nk, 128 + n, .5); k(nk, po, .165, .085); k(po, kado(po, 46 + n, .33), .088, .055); k(po, kado(po, 172, .15), .034, .014);
+    for (let i = 0; i < 6; i++) { const t = i / 5, b = [nk[0] + (po[0] - nk[0]) * t, nk[1] + (po[1] - nk[1]) * t + .11 - .03 * t]; k(b, kado(b, -105 + 10 * Math.sin(w + i), .13), .035, .012); } let tl = B(-.5, .84), a = -72 + 8 * Math.sin(w); for (let i = 0; i < 4; i++) { const m = kado(tl, a, .11); k(tl, m, .055, .055 - .01 * i); tl = m; a += 13; } d.restore(); }
+  // はねる、いるか。体は、通った道にそって曲がる
+  function iruka(d, u) { const mi = (v) => { const x = -1.35 + 2.7 * v; return [x, .02 + 1.3 * (1 - (x / 1.02) ** 2)]; }, v = -.12 + 1.24 * u, len = .36, at = (f, o) => { const a = mi(v - len * f), b = mi(v - len * f + .01), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [a[0] - dy / l * o, a[1] + dx / l * o, dx / l, dy / l]; };
+    const fu = (f) => f < .16 ? .035 + .1 * Math.sqrt(Math.max(0, (f - .03) / .13)) * (f > .03) : .135 * Math.pow(Math.max(0, 1 - (f - .16) / .84), .75) + .028; d.beginPath(); for (let i = 0; i <= 40; i++) { const p = at(i / 40, fu(i / 40)); i ? d.lineTo(p[0], p[1]) : d.moveTo(p[0], p[1]); } for (let i = 40; i >= 0; i--) { const p = at(i / 40, -fu(i / 40)); d.lineTo(p[0], p[1]); } d.fill();
+    const tri = (...q) => { d.beginPath(); q.forEach(([f, o], i) => { const p = at(f, o); i ? d.lineTo(p[0], p[1]) : d.moveTo(p[0], p[1]); }); d.fill(); }; tri([.38, .08], [.62, .3], [.6, .05]); tri([.3, -.08], [.5, -.3], [.46, -.06]); tri([.93, 0], [1.16, .2], [1.08, 0], [1.16, -.2]);
+    d.beginPath(); d.moveTo(-1.1, -.1); for (let x = -1.1; x <= 1.1; x += .05) d.lineTo(x, .2 + .05 * Math.sin(x * 9 + TAU * u * 2)); d.lineTo(1.1, -.1); d.fill(); }
+  // 羽ばたいて通る鳥
+  function tori(d, u) { const w = TAU * (u * 2 + .1), x = -1.75 + 3.5 * u, y = .82 - .07 * Math.sin(w + .5), f = Math.sin(w); d.save(); d.translate(x, y); d.scale(1.15, 1.15); bou(d, [-.3, 0], [.2, .04], .06, .12); bou(d, [.2, .05], [.5, .2], .1, .05); bou(d, [.5, .2], [.56, .21], .075, .07); bou(d, [.58, .2], [.74, .17], .035, .01); d.beginPath(); d.moveTo(-.25, .04); d.lineTo(-.62, .1); d.lineTo(-.6, -.08); d.closePath(); d.fill();
+    const h = .62 * f, m = .3 * f + .1; d.beginPath(); d.moveTo(.22, .04); d.quadraticCurveTo(.12, m + .08, -.12 - .1 * Math.abs(f), h + .05); d.quadraticCurveTo(-.3, m * .75, -.24, 0); d.closePath(); d.fill(); d.restore(); }
+  // 指のとおった道を、まるい物が行く
+  const michi = (P) => (d, u) => { let t = u * (P.length - 1); const i = Math.min(P.length - 2, Math.floor(t)); t -= i; const x = P[i][0] + (P[i + 1][0] - P[i][0]) * t, y = P[i][1] + (P[i + 1][1] - P[i][1]) * t; d.beginPath(); d.ellipse(x, y, .19, .155, 0, 0, TAU); d.fill(); };
+  // 絵を、かけらのまん中 C で読む → F[t][i]
+  function yomu(fn, C, T) { const S = 80, c = document.createElement("canvas"); c.width = W * S; c.height = H * S; const d = c.getContext("2d", { willReadFrequently: true }), F = []; for (let t = 0; t < T; t++) { d.setTransform(1, 0, 0, 1, 0, 0); d.clearRect(0, 0, c.width, c.height); d.setTransform(S, 0, 0, -S, W * S / 2, H * S); d.fillStyle = "#000"; fn(d, (t + .5) / T); const a = d.getImageData(0, 0, c.width, c.height).data; F.push(Uint8Array.from(C, ([x, y]) => a[(Math.min(c.height - 1, Math.floor((H - y) * S)) * c.width + Math.min(c.width - 1, Math.max(0, Math.floor((x + W / 2) * S)))) * 4 + 3] > 127 ? 1 : 0)); } return F; }
+  return { W, H, uma, iruka, tori, michi, yomu };
+})();
