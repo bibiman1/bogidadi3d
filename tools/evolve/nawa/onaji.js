@@ -1,0 +1,3 @@
+// ページの計算で通して、おわりの形を出す。node onaji.js yusuri.json [ずらす量] → 絵ごとの点(json)
+const fs = require("fs"), vm = require("vm"), W = __dirname + "/../../../now/g026/", src = fs.readFileSync(W + "nawa.js", "utf8") + "\n" + fs.readFileSync(W + "work.js", "utf8").match(/^function doko.*$/m)[0] + ";this.Nawa=Nawa;this.doko=doko", g = {}; vm.runInNewContext(src, g); const O = JSON.parse(fs.readFileSync(process.argv[2] || W + "yusuri.json")), e = +process.argv[3] || 0, R = g.Nawa(O); O.x[40] += e; R.oku(O.x, O.y);
+const out = []; for (const s of O.dan) { for (let k = 1; k <= s.T; k++) { const p = k >= s.Ta ? s.c[s.c.length - 1] : g.doko(s.c, s.Ta, k); R.ippo(p[0], p[1]); } out.push([[...R.x], [...R.y]]); } console.log(JSON.stringify(out));
